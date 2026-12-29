@@ -2,7 +2,7 @@
 
 A RimWorld 1.7 mod that replaces sprawling stockpiles with compact, searchable, networked storage. It is inspired by the ME system in Applied Energistics 2, redesigned around how RimWorld is played.
 
-> **Status:** planning. There is no playable version yet.
+> **Status:** early prototype. A technical test of the storage works, but there is no playable version yet.
 
 ## Planned features
 
@@ -24,9 +24,19 @@ The first playable version will cover networked storage and linked workbenches. 
 
 No DLC is required.
 
+## Building
+
+You need the .NET SDK, version 10 or later.
+
+```bash
+./package.sh
+```
+
+This puts a clean copy of the mod in `dist/NetworkedStockpiles`. On macOS, `dev/run-spike.sh` also tests it automatically in a separate, headless copy of RimWorld.
+
 ## Licence
 
-The mod is intended to be open source, but a licence has not been chosen yet.
+[MIT](LICENSE)
 
 ---
 

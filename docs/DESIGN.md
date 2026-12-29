@@ -131,7 +131,7 @@ Capacity, power use, heat and fire, survival rate on destruction, and a toggle f
 
 - RimWorld 1.7 only. The local install is 1.7.5041.
 - 1.7 replaced Unity with the Waylith engine. New C# mods target `net10.0` and reference `Assembly-CSharp.dll`, `UnityStubs.dll` and `Waylith.dll`. All three are in the game's `Contents/MacOS` folder on this Mac.
-- The installed .NET SDK is 11.0.101. Building for `net10.0` with it has not been tried yet.
+- The installed .NET SDK is 11.0.101. It builds for `net10.0` without problems.
 - Harmony 3 is required. Version 3.0.5 is installed. Call `PatchAll` with an explicit assembly, because the version without arguments is deprecated.
 
 ### Storage model
@@ -140,22 +140,71 @@ Keep every stored item as a real `Thing` inside a container owned by its cell, b
 
 Each network keeps an index by item type, so searches and counts don't scan every cell.
 
-### Main risk: making the game see stored items
+### Making the game see stored items
 
-Much of RimWorld searches for items that are physically on the map. These systems must each be checked against the 1.7 code, then patched only where needed:
+The spike confirmed the storage model. RimWorld already supports containers that act as "haul sources", such as bookcases and outfit stands. A rack that implements `IHaulSource`, `IHaulDestination` and `IHaulEnroute` gets much of the behaviour without patches.
 
-- bill ingredient search and "do until you have X" counts
-- resource readout
-- colony wealth, avoiding double counting
-- trading
-- eating, medicine, drug and outfit searches
-- construction and refuelling deliveries
-- hauling, reservations and forbidden items
-- caravan and transport pod loading
+| System | Result |
+|---|---|
+| Hauling items in | Works without patches |
+| Bills taking ingredients | Works without patches at a rack. Terminals needed the patches described below |
+| Colony wealth | Works without patches, and counts items once |
+| Trading with visitors | The rack's contents are offered. Needed a patch once racks were walled in. Completing a trade is not tested |
+| Locking without power or a working terminal | Works through the enabled flags on the interfaces |
+| Rot in storage | Works without patches, and follows room temperature |
+| Save and load | Works, including quality, hit points and rot |
+| Resource counts and "do until you have X" | Needed a patch, plus a recount after each delivery |
+| Finished products going to storage | Needed a patch, or products are dropped on the floor and not counted |
+| Orbital trading | Not tested. The game's code only looks inside certain buildings, so it needs a patch |
+| Eating, and feeding patients | Works through terminals. Needed a patch to the food search |
+| Packing meals to carry | Works through terminals, with the same choices as from a stockpile. Needed patches to the search and the pickup |
+| Medicine for tending | Works through terminals. Needed a patch, and a separate one for Smart Medicine |
+| Drugs: scheduled, carried, and for addiction | Works through terminals. Needed a patch to each search. Genetic dependency shares the patch but needs the Biotech DLC to test |
+| Drug binges | Works through terminals. Without a patch, a colony with all its drugs in racks would never have binges |
+| Treats, recreational drugs, drinks with friends, books | Works through terminals. Needed patches |
+| Meals and treats at a party | Works through terminals. Needed patches. Only counts if the terminal the guest would use is at the party. Concerts and other gatherings share the meal search but were not tried |
+| Feeding prisoners | Works. Wardens bring stored meals to the cell and feed prisoners in bed. Doctors use stored medicine on them if their care setting allows it. Prisoners use a terminal in their cell, and can't reach one outside it. Needed one patch, so that wardens stop bringing meals to a cell with a working terminal |
+| Feeding babies | Only partly tested, because babies need the Biotech DLC. The search for a baby's food finds stored meals, and the job uses pickup steps that work elsewhere |
+| Children learning from books | Not tested. Also needs Biotech |
+| Several pawns wanting the same meals | A pawn fetching a meal claims the whole stack, as in a stockpile. With a mod that makes huge stacks, others must wait their turn. A network could avoid this by lending out part of a stack |
+| Construction, refuelling, caravans and pods | Not tested |
 
-One shared "network item provider" should serve all of them, so rules for power, reserves and access are written once.
+One consequence for section 4: rot already follows room temperature, so ignoring it for normal cells would take extra code.
+
+### Terminals
+
+Items stay in the racks, and pawns use them from a terminal. The spike proves this with two racks that are completely walled in.
+
+- **Depositing:** the terminal is a normal storage destination that holds nothing itself. It passes each item on to a rack with room, so nothing is counted twice.
+- **Collecting:** when a pawn goes to fetch an item stored in a rack, it is sent to the nearest terminal it can use.
+
+The game assumes a pawn must stand next to an item, so these rules had to be moved from the rack to the terminal. Each needed a small patch:
+
+- whether an item can be reached, including by visiting traders
+- where the pawn walks to
+- a bill's ingredient search radius
+- a pawn's allowed area
+
+Food and medicine are found by separate searches that only look at items lying on the map. They now also look in the racks, and compare items by the distance to the terminal. Colonists, slaves and prisoners can use terminals. Animals and mechs cannot, and visitors who are not guests or prisoners of the colony cannot either.
+
+If no terminal can be used, pawns leave the bill alone. If one of several terminals is off, they use another.
+
+Known shortcuts in the spike:
+
+- Sharing a power grid stands in for the data cable. There is no controller or cells.
+- Connected racks and terminals are looked up every time. This must be cached before large colonies are practical.
+- Depositing takes 60 ticks, but collecting is instant. The plan calls for a short work time for both.
+- Bills, hauling into storage, eating, packing, feeding patients and prisoners, tending, party meals, drugs, treats, drinks and books are proven. Other jobs that fetch items should benefit from the same redirect, but are untested.
+
+### Automated test
+
+`dev/run-spike.sh` plays five scenarios at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat.
+
+Colonists and their ideology are random, so repeats matter. A cannibal colony, for example, refuses to pack ordinary meals from racks and stockpiles alike. Once in 14 storage runs the test found no colonists on the map. The cause is unknown, and the test now reports where they are if it happens again.
 
 ### Mod compatibility
+
+The spike scenario also passes with every mod below active except ResearchPal. Smart Medicine's own medicine search is covered. Other features, such as mending bills and Food Alert's warnings, are not.
 
 | Mod | What to test |
 |---|---|
@@ -172,7 +221,7 @@ All final textures are generated from code as clean vector-style art in RimWorld
 
 ## 12. Milestones
 
-**0. Technical spike.** Build an empty mod that loads in 1.7. Add one container building, and prove that a pawn can deposit an item, that a bill can use it, and that it survives save and load. Revisit the storage model if this fails.
+**0. Technical spike (done).** Racks and terminals. Pawns deposit items, bills use them through a terminal, and they survive save and load.
 
 **1. First playable version.** Research projects 1 to 4, controller, cable, racks, all four listed features of the interface, terminals, linked workbenches, trading, wealth, power loss, heat and fire, solar flares, EMP, settings and compatibility tests. Spacer cells wait for milestone 2.
 
@@ -190,13 +239,12 @@ Each milestone should be playable, and saves from the previous one should still 
 
 ## 13. Release
 
-Steam Workshop, with public source under a permissive licence. MIT is proposed.
+Steam Workshop, with public source under the MIT licence.
 
 ## 14. Still to decide
 
 - Whether normal cells should ignore room temperature for rot, as proposed in section 4.
-- Package ID and author name. The package ID should not change after release.
-- Licence.
+- Package ID. The spike uses `EsaiasWestberg.NetworkedStockpiles`, matching the author's other mod. It should not change after release.
 - How this mod should differ from existing storage mods. A web search found one called Matter Network that also has a controller, disk drives and interfaces, but its details have not been checked.
 
 ## Sources

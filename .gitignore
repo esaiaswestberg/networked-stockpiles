@@ -1,0 +1,7 @@
+bin/
+obj/
+.DS_Store
+.vs/
+.idea/
+dist/
+dev/SpikeTest/1.7/
