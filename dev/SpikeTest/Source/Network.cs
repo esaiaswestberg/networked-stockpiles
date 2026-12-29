@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NetworkedStockpiles;
@@ -70,7 +71,16 @@ public partial class SpikeTestComponent
                 keptRot = Rot(kept); rottingRot = Rot(rotting);
             }, () => Rot(kept) == keptRot && Rot(rotting) > 1000 && ((CompPowerTrader)cold!.PowerComp).PowerOutput == -300f,
                 () => $"rot {keptRot:F0} -> {Rot(kept):F0} in stasis and {rottingRot:F0} -> {Rot(rotting):F0} without, rack uses {-((CompPowerTrader)cold!.PowerComp).PowerOutput} W, at {rotting!.AmbientTemperature:F0} degrees", true),
-            new("no power, no stasis", 2500, () => { keptRot = Rot(kept); cold!.GetComp<CompFlickable>().DoFlick(); }, () => Rot(kept) - keptRot > 800, () => $"rot {keptRot:F0} -> {Rot(kept):F0} with the rack switched off", true),
+            new("no power, no stasis", 2500, () =>
+            {
+                cold!.GetComp<CompFlickable>().DoFlick();
+                keptRot = Rot(kept);
+                // Rice on the floor beside it shows how fast things rot in this weather.
+                rotting = GenSpawn.Spawn(ThingMaker.MakeThing(Rice), cold.Position + IntVec3.North, Map);
+                rotting.SetForbidden(true);
+                rottingRot = Rot(rotting);
+            }, () => Rot(rotting) > rottingRot && Math.Abs(Rot(kept) - keptRot - (Rot(rotting) - rottingRot)) <= Math.Max(250f, 0.2f * (Rot(rotting) - rottingRot)),
+                () => $"rot {keptRot:F0} -> {Rot(kept):F0} with the rack switched off, {rottingRot:F0} -> {Rot(rotting):F0} beside it, at {kept!.AmbientTemperature:F0} and {rotting!.AmbientTemperature:F0} degrees", true),
             new("food takes the stasis cell over", 600, () =>
             {
                 Clear();
