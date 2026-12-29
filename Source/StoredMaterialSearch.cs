@@ -33,6 +33,14 @@ public static class MaterialSearchPatch
         AccessTools.Method(typeof(JobGiver_TakeForInventoryStock), "FindThingFor"),
         AccessTools.Method(typeof(JobGiver_TakeCountToInventory), "TryGiveJob"),
         AccessTools.Method(typeof(WorkGiver_DoBill), "ClosestUnfinishedThingForBill"),
+        // Biotech and Anomaly
+        AccessTools.Method(typeof(WorkGiver_HaulToGrowthVat), "FindNutrition"),
+        AccessTools.Method(typeof(WorkGiver_HaulToSubcoreScanner), "FindIngredients"),
+        AccessTools.Method(typeof(WorkGiver_CreateXenogerm), "FindArchiteCapsule"),
+        AccessTools.Method(typeof(Workgiver_AdministerHemogen), "HasJobOnThing"),
+        AccessTools.Method(typeof(Workgiver_AdministerHemogen), "JobOnThing"),
+        AccessTools.Method(typeof(WorkGiver_Warden_DeliverHemogen), "JobOnThing"),
+        AccessTools.Method(typeof(JobGiver_GatherOfferingsForPsychicRitual), "TryGiveJob"),
     ];
 
     public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original) =>

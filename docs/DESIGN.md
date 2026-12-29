@@ -157,7 +157,10 @@ The spike confirmed the storage model. RimWorld already supports containers that
 | Save and load | Works, including quality, hit points and rot |
 | Resource counts and "do until you have X" | Needed a patch, plus a recount after each delivery |
 | Finished products going to storage | Needed a patch, or products are dropped on the floor and not counted |
-| Orbital trading | Not tested. The game's code only looks inside certain buildings, so it needs a patch |
+| Orbital trading | Works for selling, buying and paying fees. One powered trade beacon anywhere on the map is enough for the whole network. Needed two patches |
+| Dyeing hair and clothes, painting walls and floors | Works through terminals. Needed patches |
+| Extra ingredients for biosculpter cycles | Works without its own patch, because it uses the same search as bills |
+| Techprints, and other items used by right-clicking them | Bring them out with the network window first |
 | Eating, and feeding patients | Works through terminals. Needed a patch to the food search |
 | Packing meals to carry | Works through terminals, with the same choices as from a stockpile. Needed patches to the search and the pickup |
 | Medicine for tending | Works through terminals. Needed a patch, and a separate one for Smart Medicine |
@@ -212,11 +215,11 @@ An item in a rack never moves to a terminal of the same network, unless another 
 Known shortcuts in the spike:
 
 - Depositing takes 60 ticks, but collecting is instant. The plan calls for a short work time for both.
-- Every job in the table above is proven unless it says otherwise. Some jobs still use a search that ignores containers and are untested: dyeing clothes and hair, applying techprints, extra ingredients for biosculpter cycles, psychic ritual offerings (Anomaly), and hemogen and other gene or growth vat supplies (Biotech).
+- Every job in the table above is proven unless it says otherwise. Psychic ritual offerings (Anomaly), and hemogen and other gene, mech or growth vat supplies (Biotech) have patches, but are untested without those DLC.
 
 ### Automated test
 
-`dev/run-spike.sh` plays fourteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface in a visible window and saves pictures of it.
+`dev/run-spike.sh` plays fifteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface in a visible window and saves pictures of it.
 
 Colonists and their ideology are random, so repeats matter. A cannibal colony, for example, refuses to pack ordinary meals from racks and stockpiles alike. Clearing the map can open an ancient vault whose mechanoids attack the colony, so the test removes such dangers first.
 
