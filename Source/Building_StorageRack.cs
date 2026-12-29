@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -52,6 +53,19 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
 
     // Pawns never deliver here directly. Items already inside still count as well stored.
     public bool Accepts(Thing t) => contents.Contains(t) && settings!.AllowedToAccept(t);
+
+    private int nextToCheck;
+
+    /// <summary>The next few items to look at, going around all of them in turn.</summary>
+    public IEnumerable<Thing> NextToCheck(int count)
+    {
+        var items = contents.InnerListForReading;
+        for (count = Mathf.Min(count, items.Count); count > 0 && items.Count > 0; count--)
+        {
+            nextToCheck = (nextToCheck + 1) % items.Count;
+            yield return items[nextToCheck];
+        }
+    }
 
     // A cell with items inside can't be stored in another cell.
     public bool HasRoomFor(Thing t) => t is not Pawn and not StorageCell { StacksUsed: > 0 }
@@ -170,6 +184,7 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
     {
         base.Tick();
         if (this.IsHashIntervalTick(250)) SortCells();
+        RackCheckPatch.Tick(this);
     }
 
     public override void PostMake()
@@ -323,6 +338,27 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
         if (this.IsPowered() && !HaulSourceEnabled)
             text += "\n" + (StorageNetwork.ActiveController(this) == null ? "NS_NoController" : "NS_NoTerminal").Translate();
         return text;
+    }
+}
+
+/// <summary>
+/// The game keeps checking whether items should move to better storage. In a stockpile it looks at
+/// four cells per tick, but in containers at everything in four of them, which is slow for full racks.
+/// With many containers it also never gets to the last ones. So racks do this themselves, bit by bit.
+/// </summary>
+[HarmonyPatch(typeof(ListerHaulables), "HaulSourcesCheckTick")]
+public static class RackCheckPatch
+{
+    private const int Interval = 15, ItemsAtOnce = 4;
+    private static readonly System.Action<ListerHaulables, Thing> Check =
+        AccessTools.MethodDelegate<System.Action<ListerHaulables, Thing>>(AccessTools.Method(typeof(ListerHaulables), "Check"));
+
+    public static void Prefix(ref List<IHaulSource> haulList) => haulList = haulList.FindAll(s => s is not Building_StorageRack);
+
+    public static void Tick(Building_StorageRack rack)
+    {
+        if (!rack.Spawned || !rack.IsHashIntervalTick(Interval)) return;
+        foreach (var item in rack.NextToCheck(ItemsAtOnce)) Check(rack.Map.listerHaulables, item);
     }
 }
 
