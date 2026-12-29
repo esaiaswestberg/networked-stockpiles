@@ -125,6 +125,35 @@ public partial class SpikeTestComponent
     // "look": opens the window in a visible copy of the game and saves pictures of it.
     private int lookFrames;
 
+    /// <summary>One of everything, from every side, joined by cable.</summary>
+    private void SetUpGallery(IntVec3 c)
+    {
+        Find.Selector.ClearSelection();
+        var o = c + new IntVec3(-8, 0, 9);
+        foreach (var cell in new CellRect(o.x - 1, o.z - 2, 18, 9)) foreach (var t in cell.GetThingList(Map).Where(t => t is not Pawn).ToList()) t.Destroy();
+        for (var i = 0; i < 3; i++)
+        {
+            var x = 0;
+            foreach (var name in new[] { "NS_StorageRack", "NS_NetworkTerminal", "NS_BenchLink" })
+                foreach (var rot in new[] { new[] { Rot4.South, Rot4.North }, [Rot4.East], [Rot4.West] }[i])
+                {
+                    var b = ThingMaker.MakeThing(D(name), D(name).MadeFromStuff ? Steel : null);
+                    b.SetFactionDirect(Faction.OfPlayer);
+                    GenSpawn.Spawn(b, o + new IntVec3(x, 0, i * 2), Map, rot);
+                    x += 2;
+                }
+        }
+        Build("NS_NetworkController", o + new IntVec3(13, 0, 2));
+        for (var x = 0; x <= 13; x++) Build("NS_DataCable", o + new IntVec3(x, 0, 1));
+        for (var z = -1; z <= 5; z++) if (z != 1) Build("NS_DataCable", o + new IntVec3(9, 0, z));
+        for (var x = 10; x <= 11; x++) Build("NS_DataCable", o + new IntVec3(x, 0, 4));
+        for (var x = 0; x < 3; x++) GenConstruct.PlaceBlueprintForBuild(D("NS_DataCable"), o + new IntVec3(12 + x, 0, 5), Map, Rot4.North, Faction.OfPlayer, null);
+        GenConstruct.PlaceBlueprintForBuild(D("NS_StorageRack"), o + new IntVec3(15, 0, 0), Map, Rot4.South, Faction.OfPlayer, D("NS_StorageRack").MadeFromStuff ? Steel : null);
+        var i2 = 0;
+        foreach (var name in new[] { "NS_CellBasic", "NS_CellAdvanced", "NS_CellStasis" }) GenSpawn.Spawn(ThingMaker.MakeThing(D(name)), o + new IntVec3(10 + i2++, 0, -1), Map);
+        Find.CameraDriver.SetRootPosAndSize((o + new IntVec3(7, 0, 2)).ToVector3Shifted(), 7f);
+    }
+
     private void Look()
     {
         var c = Map.Center;
@@ -145,7 +174,11 @@ public partial class SpikeTestComponent
         if (lookFrames == 60) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "window.png"));
         if (lookFrames == 90) { Find.WindowStack.TryRemove(typeof(Dialog_Network)); Find.Selector.ClearSelection(); Find.Selector.Select(racks[0]); }
         if (lookFrames == 150) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "map.png"));
-        if (lookFrames < 200) return;
+        if (lookFrames == 160) SetUpGallery(c);
+        if (lookFrames == 220) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "gallery.png"));
+        if (lookFrames == 230) Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<NetworkedStockpilesMod>()));
+        if (lookFrames == 290) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "settings.png"));
+        if (lookFrames < 330) return;
         Check("no errors in log", Errors == 0, $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}");
         Finish();
     }

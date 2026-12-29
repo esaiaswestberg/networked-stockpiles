@@ -4,7 +4,7 @@
     <defName>NS_StorageCells</defName>
     <label>storage cells</label>
     <parent>Manufactured</parent>
-    <iconPath>UI/Icons/ThingCategories/Manufactured</iconPath>
+    <iconPath>UI/NetworkedStockpiles/StorageCells</iconPath>
   </ThingCategoryDef>
 
   <ThingDef Name="NS_CellBase" Abstract="True">
@@ -25,11 +25,6 @@
     <healthAffectsPrice>false</healthAffectsPrice>
     <soundInteract>Metal_Drop</soundInteract>
     <soundDrop>Standard_Drop</soundDrop>
-    <graphicData>
-      <!-- Placeholder: borrowed base game texture. -->
-      <texPath>Things/Item/Resource/ComponentSpacer</texPath>
-      <graphicClass>Graphic_StackCount</graphicClass>
-    </graphicData>
     <statBases>
       <MaxHitPoints>100</MaxHitPoints>
       <Mass>2</Mass>
@@ -59,6 +54,11 @@
     <defName>NS_CellBasic</defName>
     <label>basic storage cell</label>
     <description>Holds 10 stacks when installed in a storage rack. It keeps its items when it is taken out, but they can't be reached until it is installed again.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_CellBasic</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
     <statBases>
       <WorkToMake>3000</WorkToMake>
     </statBases>
@@ -85,6 +85,11 @@
     <defName>NS_CellAdvanced</defName>
     <label>advanced storage cell</label>
     <description>Holds 30 stacks when installed in a storage rack. It keeps its items when it is taken out, but they can't be reached until it is installed again.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_CellAdvanced</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
     <statBases>
       <WorkToMake>6000</WorkToMake>
     </statBases>
@@ -111,6 +116,11 @@
     <defName>NS_CellStasis</defName>
     <label>stasis storage cell</label>
     <description>Holds 10 stacks when installed in a storage rack, and stops food from rotting while the rack has power. Uses a lot of power. The rack moves its food into stasis cells first.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_CellStasis</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
     <statBases>
       <WorkToMake>8000</WorkToMake>
     </statBases>

@@ -19,5 +19,5 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <description>Compact, searchable, networked storage. Early technical prototype.</description>
+  <description>Compact, searchable, networked storage. Fill racks with storage cells, join them with data cable, and let colonists use everything from a terminal or straight from a linked workbench. Early version.</description>
 </ModMetaData>

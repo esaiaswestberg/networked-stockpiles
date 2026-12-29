@@ -329,6 +329,6 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
 [StaticConstructorOnStartup]
 public static class CellTextures
 {
-    public static readonly Texture2D Install = ContentFinder<Texture2D>.Get("UI/Commands/LoadTransporter");
-    public static readonly Texture2D Remove = ContentFinder<Texture2D>.Get("UI/Designators/Cancel");
+    public static readonly Texture2D Install = ContentFinder<Texture2D>.Get("UI/NetworkedStockpiles/InstallCell");
+    public static readonly Texture2D Remove = ContentFinder<Texture2D>.Get("UI/NetworkedStockpiles/RemoveCell");
 }

@@ -219,7 +219,7 @@ Known shortcuts in the spike:
 
 ### Automated test
 
-`dev/run-spike.sh` plays fifteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface in a visible window and saves pictures of it.
+`dev/run-spike.sh` plays fifteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
 
 Colonists and their ideology are random, so repeats matter. A cannibal colony, for example, refuses to pack ordinary meals from racks and stockpiles alike. Clearing the map can open an ancient vault whose mechanoids attack the colony, so the test removes such dangers first.
 
@@ -238,13 +238,13 @@ The spike scenario also passes with every mod below active except ResearchPal. S
 
 ### Artwork
 
-All final textures are generated from code as clean vector-style art in RimWorld's look, and exported to PNG. The generator scripts live in the repository.
+All final textures are generated from code as clean vector-style art in RimWorld's look, and exported to PNG. `dev/art/draw.py` draws all of them and needs nothing but Python. The `look` test photographs them in the game.
 
 ## 12. Milestones
 
 **0. Technical spike (done).** Racks and terminals. Pawns deposit items, bills use them through a terminal, and they survive save and load.
 
-**1. First playable version.** Research projects 1 to 4, controller, cable, racks, all four listed features of the interface, terminals, linked workbenches, trading, wealth, power loss, heat and fire, solar flares, EMP, settings and compatibility tests. Spacer cells wait for milestone 2.
+**1. First playable version (built, not yet played in a real colony).** Research projects 1 to 4, controller, cable, racks, all four listed features of the interface, terminals, linked workbenches, trading, wealth, power loss, heat and fire, solar flares, EMP, settings and compatibility tests. Spacer cells wait for milestone 2.
 
 **2. Wireless and threats.** Relays, spacer cells, raider behaviour and network incidents.
 

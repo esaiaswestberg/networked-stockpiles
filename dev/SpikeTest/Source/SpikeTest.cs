@@ -80,7 +80,7 @@ public partial class SpikeTestComponent : GameComponent
         {
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
             // Wait until the devices have power before taking pictures.
-            if (Scenario == "look" && stage > 0 && StorageNetwork.Racks(terminals[0]).Count() == 2) { Look(); return; }
+            if (Scenario == "look" && stage > 0 && (lookFrames > 0 || StorageNetwork.Racks(terminals[0]).Count() == 2)) { Look(); return; }
             if (ColonistListWatch.MainThread == 0)
             {
                 ColonistListWatch.MainThread = Environment.CurrentManagedThreadId;

@@ -8,10 +8,9 @@
     <category>Building</category>
     <tickerType>Normal</tickerType>
     <graphicData>
-      <!-- Placeholder: borrowed base game texture. -->
-      <texPath>Things/Building/Furniture/Bookcase/BookcaseSmall</texPath>
+      <texPath>Things/NetworkedStockpiles/NS_Rack</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,2)</drawSize>
+      <drawSize>(1.4,1.4)</drawSize>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
     <passability>PassThroughOnly</passability>
@@ -77,10 +76,9 @@
     <category>Building</category>
     <tickerType>Normal</tickerType>
     <graphicData>
-      <!-- Placeholder: borrowed base game texture. -->
-      <texPath>Things/Building/Misc/CommsConsole</texPath>
+      <texPath>Things/NetworkedStockpiles/NS_Terminal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.7,1.36)</drawSize>
+      <drawSize>(1.4,1.4)</drawSize>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
     <passability>PassThroughOnly</passability>
@@ -147,8 +145,7 @@
     <category>Building</category>
     <tickerType>Normal</tickerType>
     <graphicData>
-      <!-- Placeholder: borrowed base game texture. -->
-      <texPath>Things/Building/Misc/MultiAnalyzer</texPath>
+      <texPath>Things/NetworkedStockpiles/NS_Controller</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2.4,2.4)</drawSize>
     </graphicData>
@@ -200,10 +197,8 @@
     <category>Building</category>
     <noRightClickDraftAttack>true</noRightClickDraftAttack>
     <graphicData>
-      <!-- Placeholder: borrowed base game texture. -->
-      <texPath>Things/Building/Linked/PowerConduit_Atlas</texPath>
+      <texPath>Things/NetworkedStockpiles/NS_DataCable_Atlas</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <color>(90, 200, 220)</color>
       <linkType>Basic</linkType>
       <linkFlags>
         <li>Custom7</li>
@@ -212,7 +207,7 @@
         <rect>(0,0.35,1,0.3)</rect>
       </damageData>
     </graphicData>
-    <uiIconPath>Things/Building/Linked/PowerConduit_MenuIcon</uiIconPath>
+    <uiIconPath>Things/NetworkedStockpiles/NS_DataCable_MenuIcon</uiIconPath>
     <uiIconScale>0.7</uiIconScale>
     <building>
       <ai_chillDestination>false</ai_chillDestination>
@@ -220,7 +215,7 @@
       <isEdifice>false</isEdifice>
       <canLandGravshipOn>true</canLandGravshipOn>
       <blueprintGraphicData>
-        <texPath>Things/Building/Linked/PowerConduit_Blueprint_Atlas</texPath>
+        <texPath>Things/NetworkedStockpiles/NS_DataCable_Blueprint_Atlas</texPath>
       </blueprintGraphicData>
       <canConstructInCorner>true</canConstructInCorner>
     </building>
@@ -264,10 +259,9 @@
     <category>Building</category>
     <tickerType>Normal</tickerType>
     <graphicData>
-      <!-- Placeholder: borrowed base game texture. -->
-      <texPath>Things/Building/Misc/ToolCabinet</texPath>
+      <texPath>Things/NetworkedStockpiles/NS_BenchLink</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.5,1.5)</drawSize>
+      <drawSize>(1.4,1.4)</drawSize>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
     <passability>PassThroughOnly</passability>

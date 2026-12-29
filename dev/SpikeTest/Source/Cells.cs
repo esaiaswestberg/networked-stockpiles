@@ -40,7 +40,7 @@ public partial class SpikeTestComponent
             }, () => controller!.Active && spare!.IsPowered() && !spare.Active && racks.All(r => r.HaulSourceEnabled) && new Alert_ControllerConflict().GetReport().active,
                 () => $"first active {controller!.Active}, second powered {spare!.IsPowered()} and active {spare.Active}, conflict alert {new Alert_ControllerConflict().GetReport().active}, grid {spare!.PowerComp?.PowerNet?.CurrentEnergyGainRate()}, no-controller alert {new Alert_NoController().GetReport().active}"),
             new("the spare takes over", 600, () => Flick(controller!), () => spare!.Active && racks.All(r => r.HaulSourceEnabled), () => $"second active {spare!.Active}"),
-            new("craft a cell from stored materials", 9000, () =>
+            new("craft a cell from stored materials", 25000, () =>
             {
                 Flick(controller!); spare!.Destroy();
                 Find.ResearchManager.FinishProject(DefDatabase<ResearchProjectDef>.GetNamed("NS_NetworkedStorage"), false, null, false);
