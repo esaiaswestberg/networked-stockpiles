@@ -29,8 +29,10 @@ public static class StorageNetwork
 
     internal static bool IsWorking(Building b) => b.IsPowered() && b.Faction == Faction.OfPlayer;
 
-    /// <summary>Whether a device works: it has power and isn't knocked out by an EMP.</summary>
-    public static bool IsPowered(this Building b)
+    /// <summary>Whether a device works: it has power, isn't knocked out by an EMP, and has no fault that locks it.</summary>
+    public static bool IsPowered(this Building b) => b is not NetworkBuilding { Disabled: true } && b.HasPower();
+
+    public static bool HasPower(this Building b)
     {
         if (!b.Spawned || b is NetworkBuilding { Stunned: true } || b.PowerComp is not CompPowerTrader { PowerNet: not null } power) return false;
         return power.PowerOn || (!NetworkedStockpilesMod.Settings.SolarFlares && b is NetworkBuilding

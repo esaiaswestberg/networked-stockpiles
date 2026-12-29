@@ -19,7 +19,7 @@ public partial class SpikeTestComponent
     /// <summary>Starts, then waits until it is done or out of time. Quiet steps are meant to run the full time.</summary>
     private sealed record Step(string Name, int Ticks, Action Start, Func<bool> Done, Func<string> Detail, bool FullTime = false);
 
-    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply" or "cells" or "network" or "bench" or "interface" or "threats" or "extras" or "speed";
+    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply" or "cells" or "network" or "bench" or "interface" or "threats" or "extras" or "speed" or "wireless" or "raids";
     private List<Step>? steps;
     private bool stepStarted;
     private string stepJobs = "";
@@ -42,7 +42,7 @@ public partial class SpikeTestComponent
             foreach (var s in p.skills.skills) s.Level = 20; // no failed construction
             EmptyPockets(p);
         }
-        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], "cells" => CellSteps(), "network" => NetworkSteps(), "bench" => BenchSteps(), "interface" => InterfaceSteps(), "threats" => ThreatSteps(), "extras" => ExtraSteps(), "speed" => SpeedSteps(), _ => TravelSteps() };
+        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], "cells" => CellSteps(), "network" => NetworkSteps(), "bench" => BenchSteps(), "interface" => InterfaceSteps(), "threats" => ThreatSteps(), "extras" => ExtraSteps(), "speed" => SpeedSteps(), "wireless" => WirelessSteps(), "raids" => RaidSteps(), _ => TravelSteps() };
         steps.Add(new Step("no errors in log", 1, () => { }, () => Errors == 0,
             () => $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}"));
         Out($"Ready, mods: {string.Join(", ", ModsConfig.ActiveModsInLoadOrder.Select(m => m.PackageId))}");
@@ -79,7 +79,7 @@ public partial class SpikeTestComponent
     /// <summary>Wild animals wander in, and clearing the map can open an ancient vault full of mechanoids. Prisoners stay.</summary>
     private void RemoveDangers()
     {
-        foreach (var p in Map.mapPawns.AllPawnsSpawned.Where(p => !p.IsPrisonerOfColony && (p.Faction == null || p.Faction.HostileTo(Faction.OfPlayer))).ToList())
+        foreach (var p in Map.mapPawns.AllPawnsSpawned.Where(p => !raiders.Contains(p) && !p.IsPrisonerOfColony && (p.Faction == null || p.Faction.HostileTo(Faction.OfPlayer))).ToList())
         {
             Out($"INFO removed {p.LabelShort} ({p.Faction?.Name ?? "wild"})");
             Remove(p);

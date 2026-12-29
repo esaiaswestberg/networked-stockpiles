@@ -15,7 +15,7 @@ public static class DeviceHeat
     private const float HeatPerWattSecond = 0.01f;
 
     public static float Watts(NetworkBuilding device) =>
-        device.IsPowered() && device.PowerComp is CompPowerTrader power ? Mathf.Max(0f, -power.PowerOutput) : 0f;
+        device.HasPower() && device.PowerComp is CompPowerTrader power ? Mathf.Max(0f, -power.PowerOutput) : 0f;
 
     public static void Update(NetworkBuilding device)
     {

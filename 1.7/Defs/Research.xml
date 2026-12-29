@@ -60,4 +60,33 @@
     <researchViewX>1.00</researchViewX>
     <researchViewY>2.50</researchViewY>
   </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_WirelessRelays</defName>
+    <label>wireless relays</label>
+    <description>Build wireless relays, which join storage networks without data cable.</description>
+    <baseCost>3500</baseCost>
+    <prerequisites>
+      <li>NS_LinkedWorkbenches</li>
+    </prerequisites>
+    <researchViewX>2.00</researchViewX>
+    <researchViewY>2.50</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_SpacerCells</defName>
+    <label>spacer storage cells</label>
+    <description>Craft storage cells that hold eight times as much as basic ones.</description>
+    <techLevel>Spacer</techLevel>
+    <baseCost>5000</baseCost>
+    <prerequisites>
+      <li>NS_AdvancedCells</li>
+      <li>AdvancedFabrication</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+    <researchViewX>2.00</researchViewX>
+    <researchViewY>0.50</researchViewY>
+  </ResearchProjectDef>
 </Defs>

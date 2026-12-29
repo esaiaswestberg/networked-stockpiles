@@ -299,6 +299,57 @@
     </comps>
   </ThingDef>
 
+  <ThingDef ParentName="BuildingBase">
+    <defName>NS_WirelessRelay</defName>
+    <label>wireless relay</label>
+    <description>Joins storage networks without data cable. Connects to every powered relay in range that uses the same channel. If it loses power, the two sides are separate networks again, and one without a controller is locked.</description>
+    <thingClass>NetworkedStockpiles.Building_WirelessRelay</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <specialDisplayRadius>24.9</specialDisplayRadius>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_Relay</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.4,1.4)</drawSize>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.4</fillPercent>
+    <size>(1,1)</size>
+    <costList>
+      <Steel>75</Steel>
+      <Plasteel>10</Plasteel>
+      <ComponentIndustrial>5</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <WorkToBuild>2500</WorkToBuild>
+      <Mass>15</Mass>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <designationCategory>NS_Network</designationCategory>
+    <researchPrerequisites>
+      <li>NS_WirelessRelays</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>150</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Stunnable">
+        <affectedDamageDefs>
+          <li>EMP</li>
+        </affectedDamageDefs>
+      </li>
+    </comps>
+  </ThingDef>
+
   <DesignationCategoryDef>
     <defName>NS_Network</defName>
     <label>storage network</label>

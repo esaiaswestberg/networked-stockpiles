@@ -27,7 +27,8 @@ Items marked **(proposed)** are suggestions that have not been explicitly agreed
 ## 3. Network
 
 - Every network needs exactly one controller. A second one on the same network causes a warning, and the newer one stays inactive. It takes over if the older one stops working.
-- Data cable is separate from power conduit and can run under walls. Parts that stand side by side are joined without cable. Each part needs its own power. Wireless relays come later.
+- Data cable is separate from power conduit and can run under walls. Parts that stand side by side are joined without cable. Each part needs its own power.
+- Wireless relays join networks without cable. Every powered relay within 24.9 cells on the same channel is connected, and relays can form a chain. Six channels keep networks apart. Without power or during an EMP the link is gone, and a side without a controller is locked.
 - Growth is limited by power, storage capacity and heat. There are no channels.
 - Without power, all contents are locked but safe.
 
@@ -50,7 +51,7 @@ Controllers, racks and automated machines produce heat. Heat follows power use, 
 | Basic | 10 | 50 W | First research |
 | Advanced | 30 | 100 W | Needs plasteel |
 | Stasis | 10 | 250 W | Stops rot while the rack has power. Food moves into it first. Needs uranium |
-| Spacer | 80 | | Needs advanced components. Not built yet |
+| Spacer | 80 | 200 W | Needs advanced components and a fabrication bench |
 
 **Rot:** perishables rot in normal cells at the normal room-temperature rate, wherever the rack is **(proposed)**. Stasis cells stop rot while powered. This keeps a freezer from replacing stasis cells.
 
@@ -98,8 +99,8 @@ They use normal bills with "keep X in stock" targets that count the whole networ
 |---|---|
 | Solar flare | Network shuts down and contents are locked |
 | EMP | Devices that are hit are disabled for a time |
-| Raiders | Some target racks or steal filled cells |
-| Network incidents | Data corruption, runaway machine, hacking attempt |
+| Raiders | Raiders who turn to stealing take the most valuable cell from a rack, with everything in it. If they are stopped, they drop it. Walls keep them out |
+| Network faults | Only in networks with at least 20 stacks. **Data corruption** locks one rack, **a hacker** locks the controller unless there is a spare, and **a runaway terminal** keeps dropping items on the floor. A colonist who does construction work fixes the device, or it passes after two days |
 | Mechanoid interest | Heavy automation raises the chance of mechanoid attention |
 
 Each threat has its own toggle in mod settings.
@@ -188,6 +189,7 @@ The spike confirmed the storage model. RimWorld already supports containers that
 | Bringing items out, reserves, warnings, history | Work, also after saving and loading. Reserves needed patches to the bill search and to picking items up |
 | Heat, fire and EMP | Work. EMP uses the game's own stun part |
 | Solar flare | Contents are locked, and usable again afterwards |
+| Relays, stolen cells and faults | Work. Channels and faults are saved. Thieves were tried alone, not as part of a large raid |
 | Research and building | Hidden until Microelectronics is researched, then built from stored materials |
 
 One consequence for section 4: rot already follows room temperature, so ignoring it for normal cells would take extra code.
@@ -219,7 +221,7 @@ Known shortcuts in the spike:
 
 ### Automated test
 
-`dev/run-spike.sh` plays fifteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
+`dev/run-spike.sh` plays seventeen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), `wireless` (relays, spacer cells), `raids` (stolen cells, network faults), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
 
 `speed` is separate because it takes longer: `SCENARIOS=speed SPIKE_TIMEOUT=500 dev/run-spike.sh`. It gives 12 busy colonists 1,000 stacks, first in a stockpile and then in racks, and lists which of our methods cost the most. Racks took about as long per tick as the stockpile (0.30 ms) when this was written. Two things made that possible: each network works out which devices are on only once per tick, and racks check a few items at a time for better storage instead of everything.
 
@@ -248,7 +250,7 @@ All final textures are generated from code as clean vector-style art in RimWorld
 
 **1. First playable version (built, not yet played in a real colony).** Research projects 1 to 4, controller, cable, racks, all four listed features of the interface, terminals, linked workbenches, trading, wealth, power loss, heat and fire, solar flares, EMP, settings and compatibility tests. Spacer cells wait for milestone 2.
 
-**2. Wireless and threats.** Relays, spacer cells, raider behaviour and network incidents.
+**2. Wireless and threats (built, not yet played in a real colony).** Relays, spacer cells, raider behaviour and network incidents.
 
 **3. Automation.** The four machine types, quality modules, maintenance and mechanoid interest.
 

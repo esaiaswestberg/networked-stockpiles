@@ -62,6 +62,24 @@
   <NS_AlertFull>Storage network full</NS_AlertFull>
   <NS_AlertFullDesc>Every stack in this network's storage cells is taken. Only items that fit into existing stacks can still be stored.\n\nInstall more storage cells.</NS_AlertFullDesc>
 
+  <NS_Channel>Channel {0}</NS_Channel>
+  <NS_ChannelDesc>Relays only connect to other relays on the same channel. Use different channels to keep networks apart.</NS_ChannelDesc>
+  <NS_RelaysReached>Channel {0}, relays connected: {1}</NS_RelaysReached>
+
+  <NS_CellStolen>{0} has taken a {1} from a rack ({2} stacks inside)! Stop them before they leave the map.</NS_CellStolen>
+
+  <NS_FaultCorrupted>Corrupted: its items are safe, but locked until a colonist fixes it.</NS_FaultCorrupted>
+  <NS_FaultHacked>Hacked: locked until a colonist fixes it.</NS_FaultHacked>
+  <NS_FaultRunaway>Out of control: keeps bringing out items until a colonist fixes it.</NS_FaultRunaway>
+  <NS_LetterCorrupted>Data corruption</NS_LetterCorrupted>
+  <NS_LetterCorruptedDesc>A storage rack has lost track of what it holds. Its items are safe, but nobody can use them until a colonist who does construction work has fixed the rack. They have to be able to walk up to it.\n\nIf nobody does, it will recover by itself after two days.</NS_LetterCorruptedDesc>
+  <NS_LetterHacked>Network hacked</NS_LetterHacked>
+  <NS_LetterHackedDesc>Someone far away has broken into your storage network and locked its controller. Everything stored is out of reach until a colonist who does construction work has fixed the controller. A spare controller on the same network takes over in the meantime.\n\nIf nobody fixes it, the intruder will lose interest after two days.</NS_LetterHackedDesc>
+  <NS_LetterRunaway>Runaway terminal</NS_LetterRunaway>
+  <NS_LetterRunawayDesc>A network terminal has gone haywire and keeps dropping stored items on the floor. A colonist who does construction work can fix it. Switching it off also stops it.\n\nIf nobody does, it will calm down by itself after two days.</NS_LetterRunawayDesc>
+  <NS_AlertFault>Storage network fault</NS_AlertFault>
+  <NS_AlertFaultDesc>These devices need a colonist who does construction work to fix them:\n\n{0}</NS_AlertFaultDesc>
+
   <NS_AlertHot>Storage network overheating</NS_AlertHot>
   <NS_AlertHotDesc>Network devices are in a place that is too hot, up to {0}. From {1} they take damage, and from {2} they can catch fire.\n\nControllers and racks heat their room. Racks with more cells give off more heat. Cool the room or give them more space.</NS_AlertHotDesc>
   <NS_RackLost>A storage rack was destroyed. {0} of the items inside are lost.</NS_RackLost>
@@ -82,5 +100,9 @@
   <NS_SettingEmpDesc>Devices hit by an EMP stop working for a short time.</NS_SettingEmpDesc>
   <NS_SettingSolarFlares>Solar flares lock the network</NS_SettingSolarFlares>
   <NS_SettingSolarFlaresDesc>If off, the network keeps working during a solar flare.</NS_SettingSolarFlaresDesc>
+  <NS_SettingTheft>Raiders steal storage cells</NS_SettingTheft>
+  <NS_SettingTheftDesc>Raiders who turn to stealing can take a cell out of a rack and leave with everything in it.</NS_SettingTheftDesc>
+  <NS_SettingIncidents>Network faults</NS_SettingIncidents>
+  <NS_SettingIncidentsDesc>Now and then something goes wrong in a network that holds at least 20 stacks, until a colonist fixes it.</NS_SettingIncidentsDesc>
   <NS_SettingReset>Reset to normal</NS_SettingReset>
 </LanguageData>

@@ -12,6 +12,8 @@ public static class NetworkedStockpilesDefOf
 {
     public static JobDef NS_InstallCell = null!;
     public static JobDef NS_RemoveCell = null!;
+    public static JobDef NS_StealCell = null!;
+    public static JobDef NS_FixFault = null!;
 
     static NetworkedStockpilesDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(NetworkedStockpilesDefOf));
 }

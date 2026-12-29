@@ -512,6 +512,8 @@ public partial class SpikeTestComponent : GameComponent
                 Drop(ThingDefOf.Jade, 5, terminals[0].Position);
                 Map.GetComponent<DataGrid>().KeepOut(Map.listerThings.ThingsOfDef(ThingDefOf.Jade).Single());
                 Next(); stage = 6; loadedNow = false;
+                ((Building_WirelessRelay)Build("NS_WirelessRelay", Map.Center + new IntVec3(9, 0, 9))).Channel = 3;
+                terminals[1].StartFault(NetworkFault.Runaway);
                 GameDataSaveLoader.SaveGame(SaveName);
                 GameDataSaveLoader.LoadGame(SaveName);
                 break;
@@ -524,6 +526,10 @@ public partial class SpikeTestComponent : GameComponent
                     $"stacks and claimed per rack {string.Join(", ", racks.Select(r => $"{r.Contents.Count}/{r.Capacity} claimed {r.Cells.Sum(x => x.Claimed.Count)}"))}; loose cell holds {loose?.Contents.ContentsString}");
                 var records = Map.listerBuildings.AllBuildingsColonistOfClass<Building_NetworkController>().Single().Records;
                 var jade = Map.listerThings.ThingsOfDef(ThingDefOf.Jade).SingleOrDefault();
+                var relay = Map.listerBuildings.AllBuildingsColonistOfClass<Building_WirelessRelay>().Single();
+                Check("faults and channels after loading", terminals[1].Fault == NetworkFault.Runaway && relay.Channel == 3 && Map.GetComponent<DataGrid>().Faulty.Single() == terminals[1],
+                    $"fault {terminals[1].Fault}, channel {relay.Channel}");
+                foreach (var d in Map.GetComponent<DataGrid>().Faulty.ToList()) d.EndFault();
                 Check("network settings after loading", records.Reserves.GetValueOrDefault(ThingDefOf.Gold) == 5 && records.Warnings.GetValueOrDefault(ThingDefOf.Gold) == 6
                     && records.History.TryGetValue(Rice, out var rice) && rice.TakeLast(2).SequenceEqual([12, 34])
                     && terminals[0].Orders.SingleOrDefault() is { Count: 8 } order && order.Def == ThingDefOf.Uranium && jade != null && !terminals[0].Accepts(jade),

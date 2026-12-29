@@ -59,7 +59,22 @@ public class Building_NetworkTerminal : NetworkBuilding, IHaulDestination, IHaul
     protected override void Tick()
     {
         base.Tick();
-        if (orders.Count > 0 && Spawned && this.IsHashIntervalTick(EjectInterval)) EjectNext();
+        if (!Spawned) return;
+        if (orders.Count > 0 && this.IsHashIntervalTick(EjectInterval)) EjectNext();
+        if (Fault == NetworkFault.Runaway && this.IsHashIntervalTick(RunawayInterval)) ThrowOutSomething();
+    }
+
+    private const int RunawayInterval = 500;
+
+    /// <summary>What a runaway terminal does. Haulers may put it straight back.</summary>
+    private void ThrowOutSomething()
+    {
+        var stored = StorageNetwork.Racks(this).SelectMany(r => r.Contents)
+            .Where(t => !Map.reservationManager.IsReservedByAnyoneOf(t, Faction.OfPlayer));
+        if (!stored.TryRandomElement(out var item)) return;
+        var taken = item.SplitOff(System.Math.Min(item.stackCount, item.def.stackLimit));
+        if (!GenPlace.TryPlaceThing(taken, Position, Map, ThingPlaceMode.Near)) inbox.TryAdd(taken);
+        Map.resourceCounter.UpdateResourceCounts();
     }
 
     public override IEnumerable<Gizmo> GetGizmos()

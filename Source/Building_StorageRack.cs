@@ -150,7 +150,7 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
 
     public bool IsInStasis(Thing item)
     {
-        if (!this.IsPowered()) return false;
+        if (!this.HasPower()) return false;
         foreach (var cell in bay.cells.InnerListForReading)
             if (cell.Props.stasis && cell.Claimed.Contains(item)) return true;
         return false;

@@ -144,4 +144,39 @@
       </li>
     </modExtensions>
   </ThingDef>
+
+  <ThingDef ParentName="NS_CellBase">
+    <defName>NS_CellSpacer</defName>
+    <label>spacer storage cell</label>
+    <description>Holds 80 stacks when installed in a storage rack. It keeps its items when it is taken out, but they can't be reached until it is installed again. Raiders would love to get their hands on a full one.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_CellSpacer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
+    <statBases>
+      <WorkToMake>12000</WorkToMake>
+    </statBases>
+    <costList>
+      <Plasteel>60</Plasteel>
+      <ComponentSpacer>2</ComponentSpacer>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>NS_SpacerCells</researchPrerequisite>
+      <recipeUsers Inherit="False">
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <displayPriority>603</displayPriority>
+    </recipeMaker>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.StorageCellProperties">
+        <stacks>80</stacks>
+        <watts>200</watts>
+      </li>
+    </modExtensions>
+  </ThingDef>
 </Defs>

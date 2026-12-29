@@ -12,7 +12,7 @@ public class NetworkSettings : ModSettings
     public float Capacity = 1f, Power = 1f, Heat = 1f;
     /// <summary>How much of a destroyed rack's contents survives.</summary>
     public float Survival = 0.5f;
-    public bool Overheating = true, Fire = true, Emp = true, SolarFlares = true;
+    public bool Overheating = true, Fire = true, Emp = true, SolarFlares = true, Theft = true, Incidents = true;
 
     public override void ExposeData()
     {
@@ -24,6 +24,8 @@ public class NetworkSettings : ModSettings
         Scribe_Values.Look(ref Fire, "fire", true);
         Scribe_Values.Look(ref Emp, "emp", true);
         Scribe_Values.Look(ref SolarFlares, "solarFlares", true);
+        Scribe_Values.Look(ref Theft, "theft", true);
+        Scribe_Values.Look(ref Incidents, "incidents", true);
     }
 
     public void Reset()
@@ -31,6 +33,7 @@ public class NetworkSettings : ModSettings
         var normal = new NetworkSettings();
         (Capacity, Power, Heat, Survival) = (normal.Capacity, normal.Power, normal.Heat, normal.Survival);
         (Overheating, Fire, Emp, SolarFlares) = (normal.Overheating, normal.Fire, normal.Emp, normal.SolarFlares);
+        (Theft, Incidents) = (normal.Theft, normal.Incidents);
     }
 
     /// <summary>Makes everything already built follow the new values.</summary>
@@ -55,6 +58,8 @@ public class NetworkSettings : ModSettings
         Toggle(list, "NS_SettingFire", ref Fire);
         Toggle(list, "NS_SettingEmp", ref Emp);
         Toggle(list, "NS_SettingSolarFlares", ref SolarFlares);
+        Toggle(list, "NS_SettingTheft", ref Theft);
+        Toggle(list, "NS_SettingIncidents", ref Incidents);
         list.GapLine();
         if (list.ButtonText("NS_SettingReset".Translate(), null, 0.4f)) Reset();
         list.End();

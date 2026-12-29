@@ -15,6 +15,33 @@
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
 
+  <JobDef>
+    <defName>NS_StealCell</defName>
+    <driverClass>NetworkedStockpiles.JobDriver_StealCell</driverClass>
+    <reportString>stealing a storage cell from TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
+    <defName>NS_FixFault</defName>
+    <driverClass>NetworkedStockpiles.JobDriver_FixFault</driverClass>
+    <reportString>fixing TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>NS_FixFaults</defName>
+    <label>fix storage network faults</label>
+    <giverClass>NetworkedStockpiles.WorkGiver_FixFault</giverClass>
+    <workType>Construction</workType>
+    <verb>fix</verb>
+    <gerund>fixing</gerund>
+    <priorityInType>125</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
   <WorkGiverDef>
     <defName>NS_ManageCells</defName>
     <label>install and remove storage cells</label>

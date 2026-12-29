@@ -102,7 +102,11 @@ public class DataGrid : MapComponent
     public void Add(NetworkBuilding part) { parts.Add(part); Changed(part); }
     public void Remove(NetworkBuilding part) { parts.Remove(part); Changed(part); }
 
-    private void Changed(NetworkBuilding part)
+    /// <summary>Devices waiting for a colonist to fix them.</summary>
+    public List<NetworkBuilding> Faulty { get; } = new();
+
+    /// <summary>Works out the networks anew when they are next needed.</summary>
+    public void Changed(NetworkBuilding part)
     {
         nets = null;
         // Cables next to it are drawn differently now.
@@ -154,6 +158,9 @@ public class DataGrid : MapComponent
                         if (at.TryGetValue(cell + offset, out var neighbors))
                             foreach (var next in neighbors)
                                 if (next.Faction == part.Faction && result.TryAdd(next, net)) open.Push(next);
+                if (part is Building_WirelessRelay relay)
+                    foreach (var other in parts)
+                        if (other is Building_WirelessRelay far && relay.Reaches(far) && result.TryAdd(far, net)) open.Push(far);
             }
         }
         return result;
@@ -177,12 +184,52 @@ public abstract class NetworkBuilding : Building
         grid = map.GetComponent<DataGrid>();
         grid.Add(this);
         stun = GetComp<CompStunnable>();
+        if (Fault != NetworkFault.None) grid.Faulty.Add(this);
     }
 
     protected override void Tick()
     {
         base.Tick();
-        if (Spawned && this.IsHashIntervalTick(DeviceHeat.Interval)) DeviceHeat.Update(this);
+        if (!Spawned || !this.IsHashIntervalTick(DeviceHeat.Interval)) return;
+        DeviceHeat.Update(this);
+        if (Fault != NetworkFault.None && Find.TickManager.TicksGame >= faultEnds) EndFault();
+    }
+
+    private NetworkFault fault;
+    private int faultEnds;
+
+    public NetworkFault Fault => fault;
+
+    /// <summary>Has power, but can't be used until it is fixed.</summary>
+    public bool Disabled => fault is NetworkFault.Corrupted or NetworkFault.Hacked;
+
+    public void StartFault(NetworkFault kind)
+    {
+        fault = kind;
+        faultEnds = Find.TickManager.TicksGame + IncidentWorker_NetworkFault.LastsTicks;
+        if (grid?.Faulty.Contains(this) == false) grid.Faulty.Add(this);
+        Net?.Forget();
+    }
+
+    public void EndFault()
+    {
+        fault = NetworkFault.None;
+        grid?.Faulty.Remove(this);
+        Net?.Forget();
+    }
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Values.Look(ref fault, "fault");
+        Scribe_Values.Look(ref faultEnds, "faultEnds");
+    }
+
+    public override string GetInspectString()
+    {
+        var text = base.GetInspectString();
+        if (fault == NetworkFault.None) return text;
+        return (text.NullOrEmpty() ? "" : text + "\n") + $"NS_Fault{fault}".Translate();
     }
 
     public virtual void SettingsChanged()
@@ -201,6 +248,7 @@ public abstract class NetworkBuilding : Building
     public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
     {
         grid?.Remove(this);
+        grid?.Faulty.Remove(this);
         grid = null;
         base.DeSpawn(mode);
     }

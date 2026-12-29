@@ -11,7 +11,8 @@ A RimWorld 1.7 mod that replaces sprawling stockpiles with compact, searchable, 
 - **Network window:** search and sort everything stored, bring items out, keep a reserve, get a warning when something runs low, and see how stock has changed.
 - **Stasis cells:** food inside doesn't rot while the rack has power.
 - **Trading:** caravans, visitors and trade ships can buy from the network and be paid from it.
-- **Weaknesses:** it needs power and produces heat. Overheated devices can catch fire, and EMP and solar flares shut it down. All of this can be adjusted in the mod settings.
+- **Wireless relays:** join networks without cable.
+- **Weaknesses:** it needs power and produces heat. Overheated devices can catch fire, and EMP and solar flares shut it down. Raiders steal full storage cells, and now and then something breaks and needs fixing. All of this can be adjusted in the mod settings.
 
 ## Planned
 
@@ -20,7 +21,6 @@ A RimWorld 1.7 mod that replaces sprawling stockpiles with compact, searchable, 
 - **Delivery drones:** carry items to and from the network, with hauler mechs if you have Biotech.
 - **Quantum link:** join networks on different maps.
 
-- **Wireless relays and raiders:** more ways to connect a network, and enemies who take an interest in it.
 
 See the [design plan](docs/DESIGN.md) for details and milestones.
 

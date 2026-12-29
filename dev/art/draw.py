@@ -242,6 +242,24 @@ def bench_link(side):
     return c
 
 
+def relay():
+    c = Canvas(256)
+    cabinet(c, 56, 128, 200, 232, 40)
+    c.rect(76, 182, 180, 218, ((98, 103, 111), (74, 79, 87)), 5, 3)
+    for i in range(4):
+        c.circle(94 + i * 23, 200, 5, CYAN if i < 3 else ORANGE, 2)
+    c.rect(119, 70, 137, 152, (STEEL_LIGHT, STEEL_DARK), 3, 4)
+    for r, alpha in ((74, 0.35), (56, 0.6)):  # waves on both sides of the mast
+        for side in (-1, 1):
+            for i in range(-6, 7):
+                a = i * 0.11
+                c.circle(128 + side * math.cos(a) * r, 62 + math.sin(a) * r, 4, CYAN, alpha=alpha)
+    c.circle(128, 62, 30, (STEEL_LIGHT, STEEL_DARK), 5)
+    c.circle(128, 62, 13, CYAN, 3)
+    c.glow(128, 62, 34, CYAN, 0.4)
+    return c
+
+
 def cable(blueprint):
     """All 16 ways to connect. The number counts north 1, east 2, south 4, west 8, from the bottom left tile."""
     c = Canvas(256)
@@ -326,6 +344,8 @@ def main():
     sprites["NS_CellBasic"] = cell((STEEL_LIGHT, STEEL_DARK), CYAN, 2)
     sprites["NS_CellAdvanced"] = cell(((92, 112, 150), (48, 60, 92)), GOLD, 4)
     sprites["NS_CellStasis"] = cell(((214, 226, 234), (128, 148, 164)), ICE, 1)
+    sprites["NS_CellSpacer"] = cell(((62, 58, 74), (30, 28, 40)), (196, 130, 255), 6)
+    sprites["NS_Relay"] = relay()
     sprites["NS_DataCable_Atlas"] = cable(False)
     sprites["NS_DataCable_Blueprint_Atlas"] = cable(True)
     sprites["NS_DataCable_MenuIcon"] = cable_icon()
@@ -335,6 +355,8 @@ def main():
     category = Canvas(64)
     category.paste(sprites["NS_CellBasic"], 0, 0, 0.5)
     icons["StorageCells"] = category
+    icons["Channel"] = Canvas(128)
+    icons["Channel"].paste(sprites["NS_Relay"], 0, 0, 0.5)
     for name, c in icons.items():
         c.save(f"1.7/Textures/UI/NetworkedStockpiles/{name}.png")
     picture = preview(sprites)
