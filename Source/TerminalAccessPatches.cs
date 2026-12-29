@@ -27,7 +27,9 @@ public static class GotoStoredThingPatch
                 original();
                 return;
             }
-            if (StorageNetwork.TerminalFor(pawn, rack) is { } terminal)
+            if (Building_BenchLink.BenchFor(pawn, pawn.CurJob.GetTarget(ind).Thing) is { } bench)
+                pawn.pather.StartPath(bench, PathEndMode.InteractionCell);
+            else if (StorageNetwork.TerminalFor(pawn, rack) is { } terminal)
                 pawn.pather.StartPath(terminal, PathEndMode.Touch);
             else
                 pawn.jobs.EndCurrentJob(JobCondition.Incompletable);
@@ -43,7 +45,9 @@ public static class ReachStoredThingPatch
     public static bool Prefix(Reachability __instance, IntVec3 start, LocalTargetInfo dest, TraverseParms traverseParams, ref bool __result)
     {
         if (StorageNetwork.RackOf(dest.Thing) is not { } rack) return true;
-        __result = false;
+        __result = Building_BenchLink.BenchFor(traverseParams.pawn, dest.Thing) is { } bench
+            && __instance.CanReach(start, bench, PathEndMode.InteractionCell, traverseParams);
+        if (__result) return false;
         foreach (var terminal in StorageNetwork.Terminals(rack))
             if (__instance.CanReach(start, terminal, PathEndMode.Touch, traverseParams)) { __result = true; break; }
         return false;
@@ -68,12 +72,16 @@ public static class WearStoredApparelPatch
 [HarmonyPatch(typeof(WorkGiver_DoBill), "TryFindBestIngredientsHelper")]
 public static class IngredientSearchPatch
 {
-    public static void Prefix(ref Predicate<Thing> thingValidator, Pawn pawn)
+    public static void Prefix(ref Predicate<Thing> thingValidator, Pawn pawn, Thing billGiver)
     {
+        Building_BenchLink.StartSearch(billGiver);
         var original = thingValidator;
         thingValidator = t => original(t)
-            && (StorageNetwork.RackOf(t) is not { } rack || StorageNetwork.TerminalFor(pawn, rack) != null);
+            && (StorageNetwork.RackOf(t) is not { } rack || Building_BenchLink.BenchFor(pawn, t) != null || StorageNetwork.TerminalFor(pawn, rack) != null);
     }
+
+    // Runs after an error too, so a failed search can't affect the next one.
+    public static void Finalizer() => Building_BenchLink.EndSearch();
 
     public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -98,7 +106,7 @@ public static class IngredientSearchPatch
 
     public static IntVec3 SourcePosition(Thing source, Thing billGiver) =>
         source is Building_StorageRack rack
-            ? StorageNetwork.Terminals(rack).Select(t => t.Position)
+            ? Building_BenchLink.Between(billGiver, rack) != null ? billGiver.Position : StorageNetwork.Terminals(rack).Select(t => t.Position)
                 .OrderBy(c => c.DistanceToSquared(billGiver.Position)).FirstOrFallback(source.Position)
             : source.Position;
 
@@ -128,6 +136,7 @@ public static class AllowedAreaPatch
     public static IntVec3 AccessPosition(Thing thing, Pawn pawn)
     {
         if (StorageNetwork.RackOf(thing) is not { } rack) return thing.PositionHeld;
+        if (Building_BenchLink.BenchFor(pawn, thing) is { } bench) return bench.Position;
         var terminals = StorageNetwork.Terminals(rack).ToList();
         var usable = terminals.Find(t => !t.IsForbidden(pawn)) ?? terminals.FirstOrDefault();
         return usable?.Position ?? thing.PositionHeld;
@@ -148,7 +157,9 @@ public static class AllowedAreaCellPatch
             return;
         if (StorageNetwork.RackOf(job.targetA.Thing) == rack || StorageNetwork.RackOf(job.targetB.Thing) == rack
             || StorageNetwork.RackOf(job.targetC.Thing) == rack)
-            __result = !StorageNetwork.Terminals(rack).Any(t => !t.IsForbidden(pawn));
+            __result = Building_BenchLink.BenchFor(pawn, job.targetB.Thing) is not { } bench || bench.IsForbidden(pawn)
+                ? !StorageNetwork.Terminals(rack).Any(t => !t.IsForbidden(pawn))
+                : false;
     }
 }
 

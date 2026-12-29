@@ -612,3 +612,10 @@ public static class ColonistListWatch
         SpikeTestComponent.Out($"INFO colonist list read on thread {Environment.CurrentManagedThreadId}: {string.Join(" < ", new System.Diagnostics.StackTrace().ToString().Split('\n').Skip(1).Take(9).Select(x => x.Trim()))}");
     }
 }
+
+/// <summary>Random fights injure the crew and make unrelated steps fail.</summary>
+[HarmonyLib.HarmonyPatch(typeof(Pawn_InteractionsTracker), nameof(Pawn_InteractionsTracker.StartSocialFight))]
+public static class NoSocialFights
+{
+    public static bool Prefix() => false;
+}

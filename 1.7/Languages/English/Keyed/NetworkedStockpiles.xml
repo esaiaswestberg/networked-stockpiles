@@ -8,7 +8,9 @@
 
   <NS_NetworkLocked>Network is off. Stored items are locked.</NS_NetworkLocked>
   <NS_NoController>Locked: no working network controller.</NS_NoController>
-  <NS_NoTerminal>Locked: no working terminal.</NS_NoTerminal>
+  <NS_NoTerminal>Locked: no working terminal or bench link.</NS_NoTerminal>
+  <NS_LinkedBenches>Linked to: {0}</NS_LinkedBenches>
+  <NS_NoBenches>Place it right beside a workbench.</NS_NoBenches>
   <NS_ConnectedRacks>Connected racks: {0}</NS_ConnectedRacks>
   <NS_ControllerActive>Racks: {0}, terminals: {1}\nStacks stored: {2} / {3}</NS_ControllerActive>
   <NS_ControllerSpare>Not in use: this network already has a controller.</NS_ControllerSpare>

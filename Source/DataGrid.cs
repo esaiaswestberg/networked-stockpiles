@@ -12,6 +12,7 @@ public class DataNet
     public readonly List<Building_StorageRack> Racks = new();
     public readonly List<Building_NetworkTerminal> Terminals = new();
     public readonly List<Building_NetworkController> Controllers = new();
+    public readonly List<Building_BenchLink> Links = new();
 
     public void Add(NetworkBuilding part)
     {
@@ -21,6 +22,7 @@ public class DataNet
             case Building_StorageRack rack: Racks.Add(rack); break;
             case Building_NetworkTerminal terminal: Terminals.Add(terminal); break;
             case Building_NetworkController controller: Controllers.Add(controller); break;
+            case Building_BenchLink link: Links.Add(link); break;
         }
     }
 }

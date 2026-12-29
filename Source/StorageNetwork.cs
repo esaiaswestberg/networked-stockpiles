@@ -18,6 +18,10 @@ public static class StorageNetwork
     public static IEnumerable<Building_NetworkTerminal> Terminals(NetworkBuilding from) =>
         ActiveController(from) == null ? Enumerable.Empty<Building_NetworkTerminal>() : from.Net!.Terminals.Where(IsWorking);
 
+    /// <summary>Whether anyone can get at a rack: through a terminal, or at a linked workbench.</summary>
+    public static bool IsOpen(Building_StorageRack rack) =>
+        ActiveController(rack) != null && (rack.Net!.Terminals.Any(IsWorking) || rack.Net.Links.Any(IsWorking));
+
     /// <summary>The oldest working controller on this device's network, if the device itself works.</summary>
     public static Building_NetworkController? ActiveController(NetworkBuilding device)
     {

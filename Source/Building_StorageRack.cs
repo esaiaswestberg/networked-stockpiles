@@ -37,8 +37,8 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
     public List<StorageCell> ToRemove => toRemove;
     public bool HasFreeSlot => bay.cells.Count < CellSlots;
 
-    // Without power, a controller or a working terminal the contents are locked: nothing goes in or out.
-    public bool HaulSourceEnabled => StorageNetwork.Terminals(this).Any();
+    // Without power, a controller, or any working terminal or bench link, the contents are locked: nothing goes in or out.
+    public bool HaulSourceEnabled => StorageNetwork.IsOpen(this);
     public bool HaulDestinationEnabled => HaulSourceEnabled;
 
     public bool StorageTabVisible => true;

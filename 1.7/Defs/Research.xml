@@ -48,4 +48,16 @@
     <researchViewX>1.00</researchViewX>
     <researchViewY>1.50</researchViewY>
   </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_LinkedWorkbenches</defName>
+    <label>linked workbenches</label>
+    <description>Build bench links, which let the workbenches beside them use the storage network directly.</description>
+    <baseCost>3000</baseCost>
+    <prerequisites>
+      <li>NS_NetworkedStorage</li>
+    </prerequisites>
+    <researchViewX>1.00</researchViewX>
+    <researchViewY>2.50</researchViewY>
+  </ResearchProjectDef>
 </Defs>

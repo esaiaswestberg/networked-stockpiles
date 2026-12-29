@@ -32,7 +32,7 @@ play() { # scenario
 # Up to five scenarios run at the same time. "control" is vanilla shelves, for comparison.
 # "food+mods" also loads the Workshop mods listed in EXTRA_MODS. "food#2" is a second run of the
 # same scenario: colonists are random, so repeats catch problems that one run misses.
-read -r -a scenarios <<< "${SCENARIOS:-storage food leisure feeding control build rules travel supply cells network}"
+read -r -a scenarios <<< "${SCENARIOS:-storage food leisure feeding control build rules travel supply cells network bench}"
 for ((i = 0; i < ${#scenarios[@]}; i += 5)); do
   pids=()
   for n in "${scenarios[@]:i:5}"; do play "$n" & pids+=($!); done
