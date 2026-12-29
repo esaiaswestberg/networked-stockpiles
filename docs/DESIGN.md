@@ -214,7 +214,7 @@ An item in a rack never moves to a terminal of the same network, unless another 
 
 Known shortcuts in the spike:
 
-- Depositing takes 60 ticks, but collecting is instant. The plan calls for a short work time for both.
+- Collecting takes 60 ticks, the same as depositing. A few jobs that walk to their item in an unusual way still collect at once.
 - Every job in the table above is proven unless it says otherwise. Psychic ritual offerings (Anomaly), and hemogen and other gene, mech or growth vat supplies (Biotech) have patches, but are untested without those DLC.
 
 ### Automated test

@@ -16,12 +16,18 @@ namespace NetworkedStockpiles;
 [HarmonyPatch(typeof(Toils_Goto), nameof(Toils_Goto.GotoThing), typeof(TargetIndex), typeof(PathEndMode), typeof(bool))]
 public static class GotoStoredThingPatch
 {
+    /// <summary>Taking something out keeps a terminal busy as long as storing it does.</summary>
+    public const int CollectTicks = 60;
+
     public static void Postfix(Toil __result, TargetIndex ind)
     {
         var original = __result.initAction;
+        var waited = 0;
         __result.initAction = () =>
         {
             var pawn = __result.actor;
+            waited = 0;
+            __result.defaultCompleteMode = ToilCompleteMode.PatherArrival;
             if (StorageNetwork.RackOf(pawn.CurJob.GetTarget(ind).Thing) is not { } rack)
             {
                 original();
@@ -30,10 +36,21 @@ public static class GotoStoredThingPatch
             if (Building_BenchLink.BenchFor(pawn, pawn.CurJob.GetTarget(ind).Thing) is { } bench)
                 pawn.pather.StartPath(bench, PathEndMode.InteractionCell);
             else if (StorageNetwork.TerminalFor(pawn, rack) is { } terminal)
+            {
+                __result.defaultCompleteMode = ToilCompleteMode.Never; // ended below
                 pawn.pather.StartPath(terminal, PathEndMode.Touch);
+            }
             else
                 pawn.jobs.EndCurrentJob(JobCondition.Incompletable);
         };
+        __result.AddPreTickAction(() =>
+        {
+            var pawn = __result.actor;
+            // A game saved during the wait no longer has the mode set, but the item is still in its rack.
+            if (pawn.pather.Moving || (__result.defaultCompleteMode != ToilCompleteMode.Never
+                && StorageNetwork.RackOf(pawn.CurJob?.GetTarget(ind).Thing) == null)) return;
+            if (++waited >= CollectTicks) pawn.jobs.curDriver.ReadyForNextToil();
+        });
     }
 }
 

@@ -12,6 +12,29 @@ namespace SpikeTest;
 /// <summary>"extras": trade ships, dyeing and painting, biosculpter ingredients, and searches used by other DLC.</summary>
 public partial class SpikeTestComponent
 {
+    /// <summary>Ticks from standing at the terminal until the item is in hand.</summary>
+    private int CollectTime(bool interrupted)
+    {
+        Clear(); StoreIn(0, Steel, 75);
+        var p = crew[1];
+        p.drafter.Drafted = false;
+        p.jobs.EndCurrentJob(JobCondition.InterruptForced, false);
+        p.Position = terminals[0].Position + IntVec3.South;
+        p.Notify_Teleported();
+        var job = JobMaker.MakeJob(JobDefOf.HaulToCell, Stored.First(), p.Position + new IntVec3(0, 0, -4));
+        job.count = 10;
+        p.jobs.StartJob(job, JobCondition.InterruptForced);
+        for (var ticks = 1; ticks < 400; ticks++)
+        {
+            Find.TickManager.DoSingleTick();
+            if (p.carryTracker.CarriedThing != null) return ticks;
+            // Loading makes the step anew, with its original setting.
+            if (interrupted && ticks == 20)
+                ((Toil)HarmonyLib.AccessTools.PropertyGetter(typeof(JobDriver), "CurToil").Invoke(p.jobs.curDriver, null)).defaultCompleteMode = ToilCompleteMode.PatherArrival;
+        }
+        return -1;
+    }
+
     private List<Step> ExtraSteps()
     {
         var c = Map.Center;
@@ -21,6 +44,7 @@ public partial class SpikeTestComponent
         TradeShip? ship = null;
         Apparel? shirt = null;
         var deal = "";
+        var collect = 0;
         var floor = c + new IntVec3(-8, 0, -7);
         var blue = DefDatabase<ColorDef>.AllDefs.First(d => d.colorType == ColorType.Structure);
         bool Offers(ThingDef d) => TradeUtility.AllLaunchableThingsForTrade(Map, ship).Any(t => t.def == d);
@@ -56,7 +80,7 @@ public partial class SpikeTestComponent
                 var t = ThingMaker.MakeThing(silver); t.stackCount = 50;
                 GenSpawn.Spawn(t, beacon!.Position + IntVec3.North, Map);
                 TradeUtility.LaunchSilver(Map, 120);
-            }, () => InRack(silver) == 0 && OnMap(silver) == 30, () => $"{InRack(silver)} stored and {OnMap(silver)} at the beacon left of 100 and 50 after paying 120"),
+            }, () => InRack(silver) + OnMap(silver) + Held(silver, true) + Held(silver, false) == 30, () => $"{InRack(silver)} stored, {OnMap(silver)} at the beacon and {Held(silver, true) + Held(silver, false)} carried left of 100 and 50 after paying 120"),
             new("locked racks can't trade", 1, () => { Clear(); StoreIn(0, Steel, 75); foreach (var t in terminals) t.GetComp<CompFlickable>().DoFlick(); }, () => !Offers(Steel), () => $"steel offered {Offers(Steel)}"),
             new("dye hair with stored dye", 6000, () =>
             {
@@ -122,6 +146,8 @@ public partial class SpikeTestComponent
                 a.jobs.StartJob(job, JobCondition.InterruptForced);
                 return false;
             }, () => $"in the pod: {pod!.GetComp<CompBiosculpterPod>().Occupant?.LabelShort ?? "nobody"}, nutrition needed {pod.GetComp<CompBiosculpterPod>().RequiredNutritionRemaining:F1}, medicine left {InRack(ultra)}/5"),
+            new("collecting takes a moment", 1, () => collect = CollectTime(false), () => collect is >= 60 and <= 70, () => $"{collect} ticks at the terminal"),
+            new("also when loaded halfway through", 1, () => collect = CollectTime(true), () => collect is >= 60 and <= 100, () => $"{collect} ticks at the terminal"),
             new("fixed amounts are found", 1, () => { Clear(); StoreIn(0, Steel, 75); StoreIn(1, Steel, 75); }, () => HaulAIUtility.FindFixedIngredientCount(crew[1], Steel, 100).Count == 2 && HaulAIUtility.FindFixedIngredientCount(crew[1], Steel, 40).Count == 1,
                 () => $"{HaulAIUtility.FindFixedIngredientCount(crew[1], Steel, 100).Sum(t => t.stackCount)} steel for 100"),
         ];
