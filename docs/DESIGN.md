@@ -33,7 +33,7 @@ Items marked **(proposed)** are suggestions that have not been explicitly agreed
 
 ### Heat and fire
 
-Controllers, racks and automated machines produce heat. Hot devices take damage and can catch fire. An alert appears well before damage begins **(proposed)**. Stored items are lost only if the rack is destroyed.
+Controllers, racks and automated machines produce heat. Heat follows power use, so racks with more cells give off more. An alert appears when a device's surroundings reach 45 °C, damage starts at 60 °C, and fires can start at 80 °C **(proposed)**. Stored items are lost only if the rack is destroyed.
 
 ## 4. Storage
 
@@ -42,7 +42,7 @@ Controllers, racks and automated machines produce heat. Hot devices take damage 
 - Cells keep their contents when removed. They can be carried, moved to another rack or stolen. A filled cell weighs as much as its contents, can't be sold, and can't be stored inside another cell.
 - Filters and priorities can be set per rack or cell.
 - Corpses and unique items can be stored. Living pawns and animals cannot.
-- When a rack is destroyed, some of its items drop damaged and the rest are lost. Proposed survival rate: 50%.
+- When a rack is destroyed, part of every stack drops damaged and the rest is lost. Proposed survival rate: 50%. Each cell has the same chance to survive, empty.
 - Stored items count at full value towards colony wealth.
 
 | Cell | Stacks | Power | Notes |
@@ -65,11 +65,13 @@ The main interface provides:
 - filters and priorities
 - stock history, low-stock alerts, and capacity, power and heat status
 
+The reserve applies to crafting, building and refuelling. Eating, medical care and direct orders ignore it. The low-stock warning is a separate number, because work stops exactly at the reserve. Limits belong to the network's controller, and a spare controller keeps a copy. Items the player brings out are left alone by the network for a day.
+
 If the network has a powered terminal, its contents can be traded with visitors and orbital traders.
 
 ## 6. Crafting
 
-**Linked workbenches:** ingredients come from the network and products return to it. A pawn still does the work, with normal skill and quality. Unlinked benches can still use items that pawns fetch from terminals.
+**Linked workbenches:** a bench link right beside a bench connects it to the network. Ingredients come from the network and products return to it. A stockpile that the player prefers over the racks still gets the products. A pawn still does the work, with normal skill and quality. Unlinked benches can still use items that pawns fetch from terminals.
 
 **Automated machines:**
 
@@ -177,8 +179,11 @@ The spike confirmed the storage model. RimWorld already supports containers that
 | Choosing clothes | Works through terminals. The game found stored clothes but could not put them on |
 | Map portals | The search finds stored items. Carrying them in is not tested, because no portal exists without Anomaly or Odyssey |
 | Slaves | Store items and eat stored meals |
-| Losing a rack | The cells drop with their contents, both when destroyed and when deconstructed. The planned partial loss is not built |
+| Losing a rack | Deconstructing it drops the cells with their contents. Destroying it loses about half of every stack, and the rest falls out damaged |
 | Controller, cells and cable | Work, also after saving and loading. A rack keeps all items in one container, as the game expects, and each cell remembers which stacks are its own. Taking a cell out stops jobs that were about to fetch its items |
+| Linked workbenches | Work without any terminal: cooking, butchering and tailoring. Products are left at the bench if the racks are full. Needed one patch for products |
+| Bringing items out, reserves, warnings, history | Work, also after saving and loading. Reserves needed patches to the bill search and to picking items up |
+| Heat, fire and EMP | Work. EMP uses the game's own stun part |
 | Solar flare | Contents are locked, and usable again afterwards |
 | Research and building | Hidden until Microelectronics is researched, then built from stored materials |
 
@@ -211,7 +216,7 @@ Known shortcuts in the spike:
 
 ### Automated test
 
-`dev/run-spike.sh` plays eleven scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat.
+`dev/run-spike.sh` plays fourteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface in a visible window and saves pictures of it.
 
 Colonists and their ideology are random, so repeats matter. A cannibal colony, for example, refuses to pack ordinary meals from racks and stockpiles alike. Clearing the map can open an ancient vault whose mechanoids attack the colony, so the test removes such dangers first.
 

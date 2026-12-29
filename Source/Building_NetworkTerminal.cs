@@ -13,14 +13,66 @@ public class Building_NetworkTerminal : NetworkBuilding, IHaulDestination, IHaul
 {
     private readonly TerminalInbox inbox;
     private StorageSettings? settings;
+    private List<EjectOrder> orders = new();
 
     public Building_NetworkTerminal() => inbox = new TerminalInbox(this);
+
+    public const int EjectInterval = 60;
+
+    /// <summary>What the player wants brought out here, first order first.</summary>
+    public List<EjectOrder> Orders => orders;
+
+    public void Eject(ThingDef def, ThingDef? stuff, int count)
+    {
+        if (orders.Find(o => o.Item == null && o.Def == def && o.Stuff == stuff) is { } same) same.Count += count;
+        else orders.Add(new EjectOrder { Def = def, Stuff = stuff, Count = count });
+    }
+
+    public void Eject(Thing item)
+    {
+        if (orders.All(o => o.Item != item)) orders.Add(new EjectOrder { Def = item.def, Stuff = item.Stuff, Item = item, Count = item.stackCount });
+    }
+
+    /// <summary>Brings out up to one stack. Prefers items that no pawn is on its way to fetch.</summary>
+    private void EjectNext()
+    {
+        orders.RemoveAll(o => o.Count <= 0 || o.Def == null || (o.Item != null && StorageNetwork.RackOf(o.Item) == null));
+        if (orders.Count == 0) return;
+        var stored = StorageNetwork.Racks(this).SelectMany(r => r.Contents).ToList();
+        foreach (var order in orders)
+        {
+            var item = stored.Where(order.Matches).OrderBy(t => Map.reservationManager.IsReservedByAnyoneOf(t, Faction.OfPlayer)).FirstOrDefault();
+            if (item == null) continue;
+            var taken = item.SplitOff(System.Math.Min(System.Math.Min(order.Count, item.stackCount), item.def.stackLimit));
+            order.Count -= taken.stackCount;
+            var grid = Map.GetComponent<DataGrid>();
+            if (!GenPlace.TryPlaceThing(taken, Position, Map, ThingPlaceMode.Near, (placed, _) => grid.KeepOut(placed)))
+            {
+                order.Count += taken.stackCount;
+                inbox.TryAdd(taken);
+            }
+            Map.resourceCounter.UpdateResourceCounts();
+            return;
+        }
+    }
+
+    protected override void Tick()
+    {
+        base.Tick();
+        if (orders.Count > 0 && Spawned && this.IsHashIntervalTick(EjectInterval)) EjectNext();
+    }
+
+    public override IEnumerable<Gizmo> GetGizmos()
+    {
+        foreach (var gizmo in base.GetGizmos()) yield return gizmo;
+        if (Faction == Faction.OfPlayer) yield return Dialog_Network.OpenCommand(this);
+    }
 
     public bool HaulDestinationEnabled => this.IsPowered();
 
     public bool Accepts(Thing t)
     {
-        if (!settings!.AllowedToAccept(t)) return false;
+        if (!settings!.AllowedToAccept(t) || Map.GetComponent<DataGrid>().IsKeptOut(t)) return false;
         var racks = StorageNetwork.Racks(this).Where(r => r.HasRoomFor(t));
         // Something already in one of these racks may only move to a rack with a higher priority.
         // Otherwise pawns would keep carrying it from the racks to the same racks.
@@ -50,6 +102,8 @@ public class Building_NetworkTerminal : NetworkBuilding, IHaulDestination, IHaul
     {
         base.ExposeData();
         Scribe_Deep.Look(ref settings, "settings", this);
+        Scribe_Collections.Look(ref orders, "ejectOrders", LookMode.Deep);
+        orders ??= new List<EjectOrder>();
     }
 
     public override string GetInspectString()

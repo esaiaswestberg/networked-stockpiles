@@ -28,4 +28,59 @@
   <NS_RemoveCellDesc>Choose a storage cell for a hauler to take out. The cell keeps its items, which stay locked until it is installed again.</NS_RemoveCellDesc>
   <NS_CancelRemoval>Keep {0} (cancel removal)</NS_CancelRemoval>
   <NS_CancelInstall>Don't install {0} (cancel order)</NS_CancelInstall>
+
+  <NS_Open>Open network</NS_Open>
+  <NS_OpenDesc>See everything stored in this network, bring items out, and set reserves and warnings.</NS_OpenDesc>
+  <NS_Title>Storage network</NS_Title>
+  <NS_Status>Power: {0} W, racks: {1}, terminals: {2}, bench links: {3}, hottest: {4}</NS_Status>
+  <NS_AllCategories>All categories</NS_AllCategories>
+  <NS_ColumnItem>Item</NS_ColumnItem>
+  <NS_ColumnAmount>Amount</NS_ColumnAmount>
+  <NS_ColumnStacks>Stacks</NS_ColumnStacks>
+  <NS_ColumnValue>Value</NS_ColumnValue>
+  <NS_Empty>Nothing is stored in this network.</NS_Empty>
+  <NS_NothingFound>Nothing matches.</NS_NothingFound>
+  <NS_SelectItem>Select an item to bring it out or set limits.</NS_SelectItem>
+  <NS_Amount>Amount</NS_Amount>
+  <NS_Stack>Stack</NS_Stack>
+  <NS_All>All</NS_All>
+  <NS_Eject>Bring out</NS_Eject>
+  <NS_EjectDesc>The terminal puts the items on the floor beside it, one stack at a time. Pawns leave them out of the network for a day.</NS_EjectDesc>
+  <NS_ChooseItem>Choose item...</NS_ChooseItem>
+  <NS_Reserve>Reserve</NS_Reserve>
+  <NS_ReserveDesc>Crafting, building and refuelling leave this many in the network. Eating, medical care and your own orders can still use them. 0 means no reserve.</NS_ReserveDesc>
+  <NS_Warning>Warn below</NS_Warning>
+  <NS_WarningDesc>Shows an alert when the network holds fewer than this. 0 means no warning.</NS_WarningDesc>
+  <NS_History>Stock history</NS_History>
+  <NS_NoHistory>Recorded four times a day. Nothing to show yet.</NS_NoHistory>
+  <NS_HistoryRange>Highest: {0}, last {1} days</NS_HistoryRange>
+  <NS_EjectingAt>Bring out at terminal {0} of {1}</NS_EjectingAt>
+  <NS_NextTerminal>Click for the next terminal. An arrow on the map shows which one is chosen.</NS_NextTerminal>
+  <NS_NoOrders>No orders waiting here.</NS_NoOrders>
+  <NS_AlertLowStock>Low network stock</NS_AlertLowStock>
+  <NS_AlertLowStockDesc>These items are below the amounts you set:\n\n{0}\n\nOpen the network at a terminal or controller to change the limits.</NS_AlertLowStockDesc>
+  <NS_AlertFull>Storage network full</NS_AlertFull>
+  <NS_AlertFullDesc>Every stack in this network's storage cells is taken. Only items that fit into existing stacks can still be stored.\n\nInstall more storage cells.</NS_AlertFullDesc>
+
+  <NS_AlertHot>Storage network overheating</NS_AlertHot>
+  <NS_AlertHotDesc>Network devices are in a place that is too hot, up to {0}. From {1} they take damage, and from {2} they can catch fire.\n\nControllers and racks heat their room. Racks with more cells give off more heat. Cool the room or give them more space.</NS_AlertHotDesc>
+  <NS_RackLost>A storage rack was destroyed. {0} of the items inside are lost.</NS_RackLost>
+
+  <NS_SettingCapacity>Cell capacity: {0}</NS_SettingCapacity>
+  <NS_SettingCapacityDesc>How many stacks each storage cell holds, compared to normal. Nothing is lost if you lower this, but cells that are too full take no more items.</NS_SettingCapacityDesc>
+  <NS_SettingPower>Power use: {0}</NS_SettingPower>
+  <NS_SettingPowerDesc>How much power network devices need, compared to normal.</NS_SettingPowerDesc>
+  <NS_SettingHeat>Heat: {0}</NS_SettingHeat>
+  <NS_SettingHeatDesc>How much heat controllers, racks and other network devices give off. At 0 they don't warm the room.</NS_SettingHeatDesc>
+  <NS_SettingSurvival>Items saved from a destroyed rack: {0}</NS_SettingSurvival>
+  <NS_SettingSurvivalDesc>How much of every stack is left when a rack is destroyed. Taking a rack down never loses anything.</NS_SettingSurvivalDesc>
+  <NS_SettingOverheating>Heat damages devices</NS_SettingOverheating>
+  <NS_SettingOverheatingDesc>Network devices take damage where it is very hot, with an alert well before that.</NS_SettingOverheatingDesc>
+  <NS_SettingFire>Overheated devices can catch fire</NS_SettingFire>
+  <NS_SettingFireDesc>Only when it is even hotter, and only if heat damages devices.</NS_SettingFireDesc>
+  <NS_SettingEmp>EMP disables devices</NS_SettingEmp>
+  <NS_SettingEmpDesc>Devices hit by an EMP stop working for a short time.</NS_SettingEmpDesc>
+  <NS_SettingSolarFlares>Solar flares lock the network</NS_SettingSolarFlares>
+  <NS_SettingSolarFlaresDesc>If off, the network keeps working during a solar flare.</NS_SettingSolarFlaresDesc>
+  <NS_SettingReset>Reset to normal</NS_SettingReset>
 </LanguageData>

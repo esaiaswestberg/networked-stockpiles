@@ -33,7 +33,44 @@ public class DataGrid : MapComponent
     private readonly HashSet<NetworkBuilding> parts = new();
     private Dictionary<NetworkBuilding, DataNet>? nets;
 
+    // Items the player brought out, and until when pawns should leave them out.
+    private Dictionary<Thing, int> keptOut = new();
+
     public DataGrid(Map map) : base(map) { }
+
+    public void KeepOut(Thing item) => keptOut[item] = Find.TickManager.TicksGame + GenDate.TicksPerDay;
+
+    /// <summary>Whether the player brought this out less than a day ago and it still lies there.</summary>
+    public bool IsKeptOut(Thing item) =>
+        keptOut.Count > 0 && item.Spawned && keptOut.TryGetValue(item, out var until) && Find.TickManager.TicksGame < until;
+
+    public override void MapComponentTick()
+    {
+        if (keptOut.Count == 0 || Find.TickManager.TicksGame % 2500 != 0) return;
+        foreach (var item in keptOut.Keys.ToList())
+        {
+            if (item.Spawned && Find.TickManager.TicksGame < keptOut[item]) continue;
+            keptOut.Remove(item);
+            if (item.Spawned) map.listerHaulables.Notify_Unforbidden(item); // look at it again
+        }
+    }
+
+    public override void ExposeData()
+    {
+        if (Scribe.mode == LoadSaveMode.Saving) keptOut.RemoveAll(x => !x.Key.Spawned);
+        var items = keptOut.Keys.ToList();
+        var until = keptOut.Values.ToList();
+        Scribe_Collections.Look(ref items, "keptOut", LookMode.Reference);
+        Scribe_Collections.Look(ref until, "keptOutUntil", LookMode.Value);
+        if (Scribe.mode == LoadSaveMode.LoadingVars) loadedUntil = until;
+        if (Scribe.mode != LoadSaveMode.ResolvingCrossRefs || items == null || loadedUntil == null) return;
+        keptOut = new();
+        for (var i = 0; i < items.Count && i < loadedUntil.Count; i++)
+            if (items[i] != null) keptOut[items[i]] = loadedUntil[i];
+        loadedUntil = null;
+    }
+
+    private List<int>? loadedUntil;
 
     public void Add(NetworkBuilding part) { parts.Add(part); Changed(part); }
     public void Remove(NetworkBuilding part) { parts.Remove(part); Changed(part); }
@@ -100,6 +137,10 @@ public class DataGrid : MapComponent
 public abstract class NetworkBuilding : Building
 {
     private DataGrid? grid;
+    private CompStunnable? stun;
+
+    /// <summary>Knocked out by an EMP.</summary>
+    public bool Stunned => stun is { StunHandler.Stunned: true } && NetworkedStockpilesMod.Settings.Emp;
 
     public DataNet? Net => Spawned ? grid?.NetOf(this) : null;
 
@@ -108,7 +149,16 @@ public abstract class NetworkBuilding : Building
         base.SpawnSetup(map, respawningAfterLoad);
         grid = map.GetComponent<DataGrid>();
         grid.Add(this);
+        stun = GetComp<CompStunnable>();
     }
+
+    protected override void Tick()
+    {
+        base.Tick();
+        if (Spawned && this.IsHashIntervalTick(DeviceHeat.Interval)) DeviceHeat.Update(this);
+    }
+
+    public virtual void SettingsChanged() => (PowerComp as CompPowerTrader)?.SetUpPowerVars();
 
     public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
     {

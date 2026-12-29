@@ -34,8 +34,13 @@ public static class StorageNetwork
 
     private static bool IsWorking(Building b) => b.IsPowered() && b.Faction == Faction.OfPlayer;
 
-    public static bool IsPowered(this Building b) =>
-        b.Spawned && b.PowerComp is CompPowerTrader { PowerOn: true, PowerNet: not null };
+    /// <summary>Whether a device works: it has power and isn't knocked out by an EMP.</summary>
+    public static bool IsPowered(this Building b)
+    {
+        if (!b.Spawned || b is NetworkBuilding { Stunned: true } || b.PowerComp is not CompPowerTrader { PowerNet: not null } power) return false;
+        return power.PowerOn || (!NetworkedStockpilesMod.Settings.SolarFlares && b is NetworkBuilding
+            && b.Map.gameConditionManager.ElectricityDisabled(b.Map) && FlickUtility.WantsToBeOn(b));
+    }
 
     /// <summary>The rack an item is stored in, or null if it is anywhere else.</summary>
     public static Building_StorageRack? RackOf(Thing? thing) => thing?.ParentHolder as Building_StorageRack;

@@ -35,9 +35,18 @@ public static class MaterialSearchPatch
         AccessTools.Method(typeof(WorkGiver_DoBill), "ClosestUnfinishedThingForBill"),
     ];
 
-    public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+    public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original) =>
         StoredItemSearch.ReplaceCall(instructions, AccessTools.Method(typeof(GenClosest), nameof(GenClosest.ClosestThingReachable)),
-            AccessTools.Method(typeof(MaterialSearchPatch), nameof(Search)));
+            AccessTools.Method(typeof(MaterialSearchPatch), original.Name is "ResourceDeliverJobFor" or "FindBestFuel" ? nameof(SearchSpare) : nameof(Search)));
+
+    /// <summary>For building and refuelling, which leave the network's reserve alone.</summary>
+    public static Thing? SearchSpare(IntVec3 root, Map map, ThingRequest thingReq, PathEndMode peMode, TraverseParms traverseParams,
+        float maxDistance, Predicate<Thing> validator, IEnumerable<Thing> customGlobalSearchSet, int searchRegionsMin,
+        int searchRegionsMax, bool forceAllowGlobalSearch, RegionType traversableRegionTypes, bool ignoreEntirelyForbiddenRegions,
+        bool lookInHaulSources) =>
+        Search(root, map, thingReq, peMode, traverseParams, maxDistance, t => NetworkStock.Spare(t) > 0 && (validator == null || validator(t)),
+            customGlobalSearchSet, searchRegionsMin, searchRegionsMax, forceAllowGlobalSearch, traversableRegionTypes,
+            ignoreEntirelyForbiddenRegions, lookInHaulSources);
 
     public static Thing? Search(IntVec3 root, Map map, ThingRequest thingReq, PathEndMode peMode, TraverseParms traverseParams,
         float maxDistance, Predicate<Thing> validator, IEnumerable<Thing> customGlobalSearchSet, int searchRegionsMin,

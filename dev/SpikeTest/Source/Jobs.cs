@@ -19,7 +19,7 @@ public partial class SpikeTestComponent
     /// <summary>Starts, then waits until it is done or out of time. Quiet steps are meant to run the full time.</summary>
     private sealed record Step(string Name, int Ticks, Action Start, Func<bool> Done, Func<string> Detail, bool FullTime = false);
 
-    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply" or "cells" or "network" or "bench";
+    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply" or "cells" or "network" or "bench" or "interface" or "threats";
     private List<Step>? steps;
     private bool stepStarted;
     private string stepJobs = "";
@@ -27,6 +27,8 @@ public partial class SpikeTestComponent
     private readonly HashSet<int> tripIds = new();
     private int maxCarriedKinds;
 
+    /// <summary>The game leaves a quarter of a destroyed building's steel.</summary>
+    private static int RackScrap => D("NS_StorageRack").costList.First(x => x.thingDef == Steel).count / 4;
     private static ThingDef Steel => ThingDefOf.Steel;
     private static ThingDef Component => ThingDefOf.ComponentIndustrial;
 
@@ -40,7 +42,7 @@ public partial class SpikeTestComponent
             foreach (var s in p.skills.skills) s.Level = 20; // no failed construction
             EmptyPockets(p);
         }
-        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], "cells" => CellSteps(), "network" => NetworkSteps(), "bench" => BenchSteps(), _ => TravelSteps() };
+        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], "cells" => CellSteps(), "network" => NetworkSteps(), "bench" => BenchSteps(), "interface" => InterfaceSteps(), "threats" => ThreatSteps(), _ => TravelSteps() };
         steps.Add(new Step("no errors in log", 1, () => { }, () => Errors == 0,
             () => $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}"));
         Out($"Ready, mods: {string.Join(", ", ModsConfig.ActiveModsInLoadOrder.Select(m => m.PackageId))}");
@@ -148,7 +150,7 @@ public partial class SpikeTestComponent
                 () => !stove!.GetComp<CompBreakdownable>().BrokenDown, () => $"stove broken: {stove!.GetComp<CompBreakdownable>().BrokenDown}, components {stored} before and {InRack(Component)} after"),
             new("brew with stored wort", 6000, () => barrel = (Building_FermentingBarrel)Build("FermentingBarrel", c + new IntVec3(6, 0, -4)),
                 () => barrel!.SpaceLeftForWort == 0, () => $"room left in barrel {barrel!.SpaceLeftForWort}, stored wort left {InRack(D("Wort"))}/25, temperature {barrel.AmbientTemperature:F0}"),
-            new("destroyed rack drops everything", 1, () =>
+            new("destroyed rack leaves some items", 1, () =>
             {
                 Clear();
                 foreach (var p in crew) p.drafter.Drafted = true;
@@ -157,7 +159,7 @@ public partial class SpikeTestComponent
                 extra.Contents.TryAdd(ThingMaker.MakeThing(D("Gold")));
                 var steel = ThingMaker.MakeThing(Steel); steel.stackCount = 75; extra.Contents.TryAdd(steel);
                 extra.Destroy(DestroyMode.KillFinalize);
-            }, () => InLooseCells(Steel) == 75 && InLooseCells(D("Gold")) == 1, () => $"{InLooseCells(Steel)}/75 steel and {InLooseCells(D("Gold"))}/1 gold in the cell that fell out"),
+            }, () => OnMap(Steel) - RackScrap is 37 or 38, () => $"{OnMap(Steel) - RackScrap}/75 steel and {OnMap(D("Gold"))}/1 gold left"),
             new("deconstructed rack drops everything", 1, () =>
             {
                 Clear();

@@ -198,7 +198,8 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
 
     public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
     {
-        // The partial loss from the design plan comes later. For now everything drops, still in its cells.
+        // Taking a rack down keeps everything safe in its cells. Destroying it doesn't.
+        if (mode == DestroyMode.KillFinalize) LoseContents(NetworkedStockpilesMod.Settings.Survival);
         if (mode != DestroyMode.WillReplace)
         {
             foreach (var cell in Cells.ToList())
@@ -211,6 +212,36 @@ public class Building_StorageRack : NetworkBuilding, IHaulSource, IHaulDestinati
             toRemove.Clear();
         }
         base.DeSpawn(mode);
+    }
+
+    /// <summary>Part of every stack is lost. What is left is damaged and falls out of its cell.</summary>
+    private void LoseContents(float survival)
+    {
+        if (survival >= 1f) return;
+        var lost = 0;
+        foreach (var cell in Cells.ToList())
+        {
+            Uninstall(cell);
+            foreach (var item in cell.Contents.ToList())
+            {
+                var kept = GenMath.RoundRandom(item.stackCount * survival);
+                lost += item.stackCount - kept;
+                cell.Contents.Remove(item);
+                if (kept == 0) { item.Destroy(); continue; }
+                item.stackCount = kept;
+                if (item.def.useHitPoints) item.HitPoints = Mathf.Max(1, Mathf.RoundToInt(item.HitPoints * Rand.Range(0.4f, 0.9f)));
+                GenPlace.TryPlaceThing(item, Position, Map, ThingPlaceMode.Near);
+            }
+            if (Rand.Chance(survival)) GenPlace.TryPlaceThing(cell, Position, Map, ThingPlaceMode.Near);
+            else cell.Destroy();
+        }
+        if (lost > 0) Messages.Message("NS_RackLost".Translate(lost), new TargetInfo(Position, Map), MessageTypeDefOf.NegativeEvent);
+    }
+
+    public override void SettingsChanged()
+    {
+        base.SettingsChanged();
+        UpdateCapacity();
     }
 
     public override void ExposeData()

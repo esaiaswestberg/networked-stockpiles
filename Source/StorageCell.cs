@@ -29,7 +29,7 @@ public class StorageCell : ThingWithComps, IThingHolder
 
     private StorageCellProperties? props;
     public StorageCellProperties Props => props ??= def.GetModExtension<StorageCellProperties>();
-    public int Capacity => Props.stacks;
+    public int Capacity => System.Math.Max(1, (int)System.Math.Round(Props.stacks * NetworkedStockpilesMod.Settings.Capacity));
 
     /// <summary>What the cell carries with it. Empty while it is installed.</summary>
     public ThingOwner<Thing> Contents => contents;
@@ -107,19 +107,6 @@ public class StatPart_CellContentsMass : StatPart
 
     private static float MassInside(StorageCell cell) =>
         cell.Contents.Sum(t => t.GetStatValue(StatDefOf.Mass) * t.stackCount);
-}
-
-/// <summary>
-/// A rack uses more power for each installed cell. This is a patch and not a new kind of power component,
-/// because the game only connects the exact class CompPowerTrader to the grid.
-/// </summary>
-[HarmonyPatch(typeof(CompPowerTrader), nameof(CompPowerTrader.SetUpPowerVars))]
-public static class RackPowerPatch
-{
-    public static void Postfix(CompPowerTrader __instance)
-    {
-        if (__instance.parent is Building_StorageRack rack) __instance.PowerOutput -= rack.Cells.Sum(c => c.Props.watts);
-    }
 }
 
 /// <summary>Stops rot in stasis cells.</summary>

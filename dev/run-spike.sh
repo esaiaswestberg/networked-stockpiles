@@ -24,7 +24,13 @@ play() { # scenario
     for m in brrainz.harmony ludeon.rimworld $mods esaiaswestberg.networkedstockpiles esaiaswestberg.networkedstockpiles.spiketest; do echo "<li>$m</li>"; done
     echo "</activeMods></ModsConfigData>"
   } > "$d/Config/ModsConfig.xml"
-  NS_SPIKE_SCENARIO="${1%%[+#]*}" "$app/Contents/MacOS/RimWorld" -headless -quicktest "-savedatafolder=$d" > "$d/stdout.txt" 2>&1 &
+  # "look" takes pictures, so it needs a window. Its display settings go into the test folder too.
+  local view=(-headless)
+  if [[ "$1" == look* ]]; then 
+    view=(-screen-fullscreen 0 -screen-width 2560 -screen-height 1600); export CFFIXED_USER_HOME="$d"
+    printf '<?xml version="1.0" encoding="utf-8"?><PrefsData><volumeMaster>0</volumeMaster><screenWidth>2560</screenWidth><screenHeight>1600</screenHeight><fullscreen>False</fullscreen><scaleRelativeToSystem>False</scaleRelativeToSystem><windowedSizeLogical>False</windowedSizeLogical><adaptiveTrainingEnabled>False</adaptiveTrainingEnabled><runInBackground>True</runInBackground></PrefsData>' > "$d/Config/Prefs.xml"
+  fi
+  NS_SPIKE_SCENARIO="${1%%[+#]*}" "$app/Contents/MacOS/RimWorld" "${view[@]}" -quicktest "-savedatafolder=$d" > "$d/stdout.txt" 2>&1 &
   pid=$!
   for _ in $(seq "${SPIKE_TIMEOUT:-150}"); do kill -0 $pid 2>/dev/null || break; sleep 1; done
   if kill -0 $pid 2>/dev/null; then echo "$1 timed out, stopping test game $pid"; kill $pid; fi
@@ -32,7 +38,7 @@ play() { # scenario
 # Up to five scenarios run at the same time. "control" is vanilla shelves, for comparison.
 # "food+mods" also loads the Workshop mods listed in EXTRA_MODS. "food#2" is a second run of the
 # same scenario: colonists are random, so repeats catch problems that one run misses.
-read -r -a scenarios <<< "${SCENARIOS:-storage food leisure feeding control build rules travel supply cells network bench}"
+read -r -a scenarios <<< "${SCENARIOS:-storage food leisure feeding control build rules travel supply cells network bench interface threats}"
 for ((i = 0; i < ${#scenarios[@]}; i += 5)); do
   pids=()
   for n in "${scenarios[@]:i:5}"; do play "$n" & pids+=($!); done

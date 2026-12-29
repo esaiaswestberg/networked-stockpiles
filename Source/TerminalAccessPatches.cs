@@ -76,7 +76,7 @@ public static class IngredientSearchPatch
     {
         Building_BenchLink.StartSearch(billGiver);
         var original = thingValidator;
-        thingValidator = t => original(t)
+        thingValidator = t => original(t) && BillReservePatch.MayUse(t)
             && (StorageNetwork.RackOf(t) is not { } rack || Building_BenchLink.BenchFor(pawn, t) != null || StorageNetwork.TerminalFor(pawn, rack) != null);
     }
 

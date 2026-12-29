@@ -79,6 +79,8 @@ public partial class SpikeTestComponent : GameComponent
         try
         {
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+            // Wait until the devices have power before taking pictures.
+            if (Scenario == "look" && stage > 0 && StorageNetwork.Racks(terminals[0]).Count() == 2) { Look(); return; }
             if (ColonistListWatch.MainThread == 0)
             {
                 ColonistListWatch.MainThread = Environment.CurrentManagedThreadId;
@@ -328,6 +330,7 @@ public partial class SpikeTestComponent : GameComponent
         }
         if (Leisure) { SetupLeisure(); return; }
         if (Feeding) { SetupFeeding(); return; }
+        if (Scenario == "look") return;
         if (Listed) { SetupSteps(); return; }
         if (Food)
         {
@@ -503,6 +506,11 @@ public partial class SpikeTestComponent : GameComponent
                 halfMade.workLeft = 500f;
                 if (!racks[1].Contents.TryAdd(halfMade) && !racks[0].Contents.TryAdd(halfMade)) Out("FAIL no room for the half-made shirt");
                 snapshot = Describe();
+                controller!.Records.Sample(new() { [Rice] = 12 }); controller.Records.Sample(new() { [Rice] = 34 });
+                NetworkRecords.Set(controller.Records.Reserves, ThingDefOf.Gold, 5); NetworkRecords.Set(controller.Records.Warnings, ThingDefOf.Gold, 6);
+                terminals[0].Eject(ThingDefOf.Uranium, null, 8);
+                Drop(ThingDefOf.Jade, 5, terminals[0].Position);
+                Map.GetComponent<DataGrid>().KeepOut(Map.listerThings.ThingsOfDef(ThingDefOf.Jade).Single());
                 Next(); stage = 6; loadedNow = false;
                 GameDataSaveLoader.SaveGame(SaveName);
                 GameDataSaveLoader.LoadGame(SaveName);
@@ -514,6 +522,14 @@ public partial class SpikeTestComponent : GameComponent
                 Check("cells after loading", racks.All(r => r.Cells.Count == 1 && r.Capacity == 10 && r.Cells[0].Claimed.Count == r.Contents.Count && r.Contents.All(r.Cells[0].Claimed.Contains))
                     && loose is { Contents.Count: 1 } && loose.Contents[0].stackCount == 7,
                     $"stacks and claimed per rack {string.Join(", ", racks.Select(r => $"{r.Contents.Count}/{r.Capacity} claimed {r.Cells.Sum(x => x.Claimed.Count)}"))}; loose cell holds {loose?.Contents.ContentsString}");
+                var records = Map.listerBuildings.AllBuildingsColonistOfClass<Building_NetworkController>().Single().Records;
+                var jade = Map.listerThings.ThingsOfDef(ThingDefOf.Jade).SingleOrDefault();
+                Check("network settings after loading", records.Reserves.GetValueOrDefault(ThingDefOf.Gold) == 5 && records.Warnings.GetValueOrDefault(ThingDefOf.Gold) == 6
+                    && records.History.TryGetValue(Rice, out var rice) && rice.TakeLast(2).SequenceEqual([12, 34])
+                    && terminals[0].Orders.SingleOrDefault() is { Count: 8 } order && order.Def == ThingDefOf.Uranium && jade != null && !terminals[0].Accepts(jade),
+                    $"reserve {records.Reserves.GetValueOrDefault(ThingDefOf.Gold)}, history {string.Join(",", records.History.GetValueOrDefault(Rice) ?? [])}, orders {string.Join(", ", terminals[0].Orders.Select(o => o.Label))}, jade left out {jade != null}");
+                terminals[0].Orders.Clear();
+                jade?.Destroy();
                 var after = Describe();
                 // Rot goes up in steps of 250 ticks, and one step can pass while saving.
                 static string[] Parts(string s) => s.Split("; ");
