@@ -149,7 +149,7 @@ The spike confirmed the storage model. RimWorld already supports containers that
 | Hauling items in | Works without patches |
 | Bills taking ingredients | Works without patches at a rack. Terminals needed the patches described below |
 | Colony wealth | Works without patches, and counts items once |
-| Trading with visitors | The rack's contents are offered. Needed a patch once racks were walled in. Completing a trade is not tested |
+| Trading with visitors | Works, both selling stored goods and paying with stored silver. Needed two patches: one for racks that are walled in, and one because the game only sells from its own containers |
 | Locking without power or a working terminal | Works through the enabled flags on the interfaces |
 | Rot in storage | Works without patches, and follows room temperature |
 | Save and load | Works, including quality, hit points and rot |
@@ -162,12 +162,24 @@ The spike confirmed the storage model. RimWorld already supports containers that
 | Drugs: scheduled, carried, and for addiction | Works through terminals. Needed a patch to each search. Genetic dependency shares the patch but needs the Biotech DLC to test |
 | Drug binges | Works through terminals. Without a patch, a colony with all its drugs in racks would never have binges |
 | Treats, recreational drugs, drinks with friends, books | Works through terminals. Needed patches |
-| Meals and treats at a party | Works through terminals. Needed patches. Only counts if the terminal the guest would use is at the party. Concerts and other gatherings share the meal search but were not tried |
+| Meals and treats at a party | Works through terminals. Needed patches. Only counts if the terminal the guest would use is at the party. Works at concerts too. Other gatherings share the meal search but were not tried |
 | Feeding prisoners | Works. Wardens bring stored meals to the cell and feed prisoners in bed. Doctors use stored medicine on them if their care setting allows it. Prisoners use a terminal in their cell, and can't reach one outside it. Needed one patch, so that wardens stop bringing meals to a cell with a working terminal |
 | Feeding babies | Only partly tested, because babies need the Biotech DLC. The search for a baby's food finds stored meals, and the job uses pickup steps that work elsewhere |
 | Children learning from books | Not tested. Also needs Biotech |
-| Several pawns wanting the same meals | A pawn fetching a meal claims the whole stack, as in a stockpile. With a mod that makes huge stacks, others must wait their turn. A network could avoid this by lending out part of a stack |
-| Construction, refuelling, caravans and pods | Not tested |
+| Several pawns wanting the same meals | A pawn fetching a meal claims the whole stack, as in a stockpile. With a mod that makes huge stacks, others must wait their turn. The caravan window also leaves out a stack while someone is claiming it. A network could avoid this by lending out part of a stack |
+| Construction, refuelling, component repairs, brewing | Works through terminals. Needed patches, because these searches never look inside containers |
+| Loading caravans and transport pods | Works through terminals. Needed a patch, because the search can't get past the walls around a rack |
+| Filters and priorities | Works on racks and terminals. Items move out when a filter or priority changes. Needed a patch to the storage search. New items go to the rack with the highest priority |
+| Corpses, art and artifacts | Stored like other items, and art keeps its quality |
+| Mortars, reloading, biosculpter pods | Shells, barrels, reload fuel and food are fetched through terminals. Needed patches. A reload can combine stacks from several racks and the floor |
+| Gifts, carried medicine, sky lanterns | Works through terminals. Needed a patch to the search |
+| Half-made items | Go into racks, and their crafter continues them from there, also after saving and loading. Needed a patch for when the bill was removed and added again |
+| Choosing clothes | Works through terminals. The game found stored clothes but could not put them on |
+| Map portals | The search finds stored items. Carrying them in is not tested, because no portal exists without Anomaly or Odyssey |
+| Slaves | Store items and eat stored meals |
+| Losing a rack | Everything drops, both when destroyed and when deconstructed. The planned partial loss is not built |
+| Solar flare | Contents are locked, and usable again afterwards |
+| Research and building | Hidden until Microelectronics is researched, then built from stored materials |
 
 One consequence for section 4: rot already follows room temperature, so ignoring it for normal cells would take extra code.
 
@@ -189,22 +201,24 @@ Food and medicine are found by separate searches that only look at items lying o
 
 If no terminal can be used, pawns leave the bill alone. If one of several terminals is off, they use another.
 
+An item in a rack never moves to a terminal of the same network, unless another rack there has a higher priority. Without this rule, pawns kept carrying items from the racks back to the same racks.
+
 Known shortcuts in the spike:
 
 - Sharing a power grid stands in for the data cable. There is no controller or cells.
 - Connected racks and terminals are looked up every time. This must be cached before large colonies are practical.
 - Depositing takes 60 ticks, but collecting is instant. The plan calls for a short work time for both.
-- Bills, hauling into storage, eating, packing, feeding patients and prisoners, tending, party meals, drugs, treats, drinks and books are proven. Other jobs that fetch items should benefit from the same redirect, but are untested.
+- Every job in the table above is proven unless it says otherwise. Some jobs still use a search that ignores containers and are untested: dyeing clothes and hair, applying techprints, extra ingredients for biosculpter cycles, psychic ritual offerings (Anomaly), and hemogen and other gene or growth vat supplies (Biotech).
 
 ### Automated test
 
-`dev/run-spike.sh` plays five scenarios at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat.
+`dev/run-spike.sh` plays nine scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat.
 
-Colonists and their ideology are random, so repeats matter. A cannibal colony, for example, refuses to pack ordinary meals from racks and stockpiles alike. Once in 14 storage runs the test found no colonists on the map. The cause is unknown, and the test now reports where they are if it happens again.
+Colonists and their ideology are random, so repeats matter. A cannibal colony, for example, refuses to pack ordinary meals from racks and stockpiles alike. Clearing the map can open an ancient vault whose mechanoids attack the colony, so the test removes such dangers first.
 
 ### Mod compatibility
 
-The spike scenario also passes with every mod below active except ResearchPal. Smart Medicine's own medicine search is covered. Other features, such as mending bills and Food Alert's warnings, are not.
+The spike scenario also passes with every mod below active except ResearchPal. Smart Medicine's own medicine search is covered. MendAndRecycle mends clothes stored in racks, and Pick Up And Haul delivers several kinds of items in one trip. Food Alert takes its numbers from the game's own food total, which includes the racks, but the alert itself was not checked.
 
 | Mod | What to test |
 |---|---|

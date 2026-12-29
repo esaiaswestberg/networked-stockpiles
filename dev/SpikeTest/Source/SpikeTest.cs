@@ -90,12 +90,13 @@ public partial class SpikeTestComponent : GameComponent
                 if (Find.TickManager.TicksGame % 100 == 0 || Waited == 0)
                 {
                     var before = stage;
+                    if (stage > 0) { RemoveDangers(); WatchBuildings(); WatchCrew(); }
                     RunStage();
                     if (stage != before) return;
                 }
                 Find.TickManager.DoSingleTick();
                 if (stage is 2 or 3 or 100) TraceMeals();
-                if (Find.TickManager.TicksGame % 250 == 0 && !Food && !Leisure && !Feeding) KeepPawnsFit();
+                if (Find.TickManager.TicksGame % 250 == 0 && !Food && !Leisure && !Feeding && keepFit) KeepPawnsFit();
             }
         }
         catch (Exception e) { Out("FAIL exception in stage " + stage + ": " + e); Finish(); }
@@ -113,6 +114,53 @@ public partial class SpikeTestComponent : GameComponent
     }
 
     /// <summary>What each colonist is doing and thinks of a stored meal, to explain a failed check.</summary>
+    private static bool watching;
+
+    /// <summary>Records what removed a rack or terminal, because then the test itself is no longer valid.</summary>
+    private void WatchBuildings()
+    {
+        if (watching) return;
+        watching = true;
+        new HarmonyLib.Harmony("esaiaswestberg.networkedstockpiles.spiketest").Patch(
+            HarmonyLib.AccessTools.Method(typeof(Building), nameof(Building.DeSpawn)),
+            new HarmonyLib.HarmonyMethod(typeof(SpikeTestComponent), nameof(BeforeDeSpawn)));
+    }
+
+    private static void BeforeDeSpawn(Building __instance, DestroyMode mode)
+    {
+        if (__instance is not (Building_StorageRack or Building_NetworkTerminal)) return;
+        Out($"WATCH {__instance.def.defName} at {__instance.Position} removed ({mode}, {__instance.HitPoints} hit points): "
+            + string.Join(" < ", new System.Diagnostics.StackTrace().GetFrames().Skip(2).Take(12).Select(f => $"{f.GetMethod()?.DeclaringType?.Name}.{f.GetMethod()?.Name}")));
+    }
+
+    private void ExplainNetwork()
+    {
+        foreach (var b in racks.Cast<Building>().Concat(terminals))
+            Out($"WHY {b.def.defName} at {b.Position}: spawned {b.Spawned}, faction {b.Faction}, powered {b.IsPowered()}, on {b.GetComp<CompPowerTrader>()?.PowerOn}, switch {b.GetComp<CompFlickable>()?.SwitchIsOn}, broken {b.GetComp<CompBreakdownable>()?.BrokenDown}, "
+                + $"net gain {b.PowerComp?.PowerNet?.CurrentEnergyGainRate()}, reachable by {crew.Count(p => p.Spawned && p.CanReach(b, PathEndMode.Touch, Danger.Deadly))}");
+        Out($"WHY conditions: {string.Join(",", Map.gameConditionManager.ActiveConditions.Select(x => x.def.defName))}; steel on the map {OnMap(ThingDefOf.Steel)}, forbidden {Map.listerThings.ThingsOfDef(ThingDefOf.Steel).Count(t => t.IsForbidden(Faction.OfPlayer))}, "
+            + $"waiting to be hauled {Map.listerHaulables.ThingsPotentiallyNeedingHauling().Count}, center {Map.Center}, biome {Map.Biome.defName}");
+        foreach (var p in crew)
+            Out($"WHY {p.LabelShort}: drafted {p.Drafted}, hauling priority {p.workSettings?.GetPriority(WorkTypeDefOf.Hauling)}, hauling disabled {p.WorkTypeIsDisabled(WorkTypeDefOf.Hauling)}, area {p.playerSettings?.AreaRestrictionInPawnCurrentMap?.Label}, schedule {p.timetable?.CurrentAssignment?.defName}, needs {string.Join(",", p.needs.AllNeeds.Select(n => $"{n.def.defName} {n.CurLevelPercentage:P0}"))}");
+        Explain();
+    }
+
+    private readonly Dictionary<Pawn, string> condition = new();
+
+    /// <summary>Notes when a colonist is hurt, disappears or loses control, because later results then mean nothing.</summary>
+    private void WatchCrew()
+    {
+        foreach (var p in crew)
+        {
+            var now = p.Dead ? "dead" : p.Destroyed ? "destroyed" : p.Downed ? "downed" : p.MentalStateDef?.defName ?? (p.MapHeld == null ? "gone from the map" : "fine");
+            if (condition.TryGetValue(p, out var before) ? before == now : now == "fine") continue;
+            condition[p] = now;
+            var others = Map.mapPawns.AllPawnsSpawned.Where(x => !crew.Contains(x) && x.Position.InHorDistOf(Map.Center, 40)).Select(x => $"{x.LabelShort} ({x.Faction?.Name ?? "wild"}, {x.MentalStateDef?.defName ?? "calm"})");
+            Out($"WATCH stage {stage}, after {Waited} ticks: {p.LabelShort} is {now}, held by {p.ParentHolder}, faction {p.Faction}, health {string.Join(",", p.health.hediffSet.hediffs.Select(h => h.def.defName))}, nearby: {string.Join("; ", others.Take(12))}");
+            foreach (var l in Find.Archive.ArchivablesListForReading.TakeLast(6)) Out($"WATCH message: {l.ArchivedLabel}");
+        }
+    }
+
     private void Explain()
     {
         foreach (var p in crew)
@@ -254,6 +302,7 @@ public partial class SpikeTestComponent : GameComponent
         }
         if (Leisure) { SetupLeisure(); return; }
         if (Feeding) { SetupFeeding(); return; }
+        if (Listed) { SetupSteps(); return; }
         if (Food)
         {
             // Random beliefs about meat or cannibalism stop a colony packing these meals at all, which is correct but not tested here.
@@ -281,6 +330,7 @@ public partial class SpikeTestComponent : GameComponent
                 Setup(); Next();
                 if (Leisure) stage = 300;
                 if (Feeding) stage = 400;
+                if (Listed) stage = 500;
                 if (Food)
                 {
                     A.needs.food.CurLevelPercentage = B.needs.food.CurLevelPercentage = 0.15f;
@@ -290,6 +340,7 @@ public partial class SpikeTestComponent : GameComponent
                 break;
 
             case 300: RunLeisure(); break;
+            case >= 500: RunSteps(); break;
             case >= 400: RunFeeding(); break;
             case 301: CheckLocked(crew[0]); break;
 
@@ -345,7 +396,7 @@ public partial class SpikeTestComponent : GameComponent
                 if (Waited < 1500) return;
                 Check("no party meal without a terminal", PartyMeal(A, terminals[0].Position) == null, "all terminals are off");
                 Check("no food without a terminal", InRack(Meal) == mealsBefore, $"{mealsBefore} meals before and {InRack(Meal)} after with a hungry pawn");
-                Check("no errors in log", Errors == 0, $"{Errors} errors. {Log.Messages.FirstOrDefault(m => m.type == LogMessageType.Error)?.text}");
+                Check("no errors in log", Errors == 0, $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}");
                 Finish(); break;
 
             case 100:
@@ -360,6 +411,7 @@ public partial class SpikeTestComponent : GameComponent
                 var pawn = Map.mapPawns.FreeColonistsSpawned.First();
                 Check("racks walled off", racks.All(x => !pawn.CanReach(x, PathEndMode.Touch, Danger.Deadly)), "no pawn can reach a rack");
                 Check("deposit at terminal", done, $"racks hold {InRack(ThingDefOf.Steel)}/{SteelAmount} steel and {InRack(Rice)}/{RiceAmount} rice after {Waited} ticks; stacks per rack {string.Join("+", racks.Select(x => x.Contents.Count))}");
+                if (!done) ExplainNetwork();
                 Check("resource count", Counted(ThingDefOf.Steel) == InRack(ThingDefOf.Steel), $"game counts {Counted(ThingDefOf.Steel)} steel");
                 Map.wealthWatcher.ForceRecount();
                 var worth = Stored.Sum(t => t.MarketValue * t.stackCount);
@@ -410,6 +462,16 @@ public partial class SpikeTestComponent : GameComponent
                 var resumed = InRack(Meal) >= 7 && InRack(ThingDefOf.WoodLog) == 20;
                 if (!resumed && Waited < 10000) return;
                 Check("resumes", resumed, $"{InRack(Meal)} meals (target 7), {InRack(ThingDefOf.WoodLog)}/20 wood");
+                // A half-made shirt has to stay linked to its bill and its tailor.
+                var table = Build("HandTailoringBench", Map.Center + new IntVec3(-7, 0, 1));
+                var shirtBill = AddShirtBill(table);
+                shirtBill.suspended = true;
+                var halfMade = (UnfinishedThing)ThingMaker.MakeThing(shirtBill.recipe.unfinishedThingDef, ThingDefOf.Cloth);
+                halfMade.Creator = Map.mapPawns.FreeColonistsSpawned.First();
+                halfMade.ingredients = [ThingMaker.MakeThing(ThingDefOf.Cloth)];
+                halfMade.BoundBill = shirtBill;
+                halfMade.workLeft = 500f;
+                if (!racks[1].Contents.TryAdd(halfMade) && !racks[0].Contents.TryAdd(halfMade)) Out("FAIL no room for the half-made shirt");
                 snapshot = Describe();
                 Next(); stage = 6; loadedNow = false;
                 GameDataSaveLoader.SaveGame(SaveName);
@@ -419,7 +481,15 @@ public partial class SpikeTestComponent : GameComponent
             case 6: // Same contents after a real save and load.
                 if (!loadedNow) return;
                 var after = Describe();
-                Check("save and load", after == snapshot, after == snapshot ? after : $"\n  before {snapshot}\n  after  {after}");
+                // Rot goes up in steps of 250 ticks, and one step can pass while saving.
+                static string[] Parts(string s) => s.Split("; ");
+                static float Rot(string s) => float.Parse(s[(s.LastIndexOf("rot") + 3)..]);
+                var same = Parts(snapshot).Length == Parts(after).Length && Parts(snapshot).Zip(Parts(after)).All(x =>
+                    x.First[..x.First.LastIndexOf("rot")] == x.Second[..x.Second.LastIndexOf("rot")] && Rot(x.Second) - Rot(x.First) is >= 0 and <= 250);
+                Check("save and load", same, same ? after : $"\n  before {snapshot}\n  after  {after}");
+                var shirt = Stored.OfType<UnfinishedThing>().FirstOrDefault();
+                Check("half-made item after loading", shirt is { workLeft: 500f, BoundBill: not null, Creator.Spawned: true } && shirt.BoundBill.BoundUft == shirt,
+                    $"in a rack: {shirt != null}, work left {shirt?.workLeft}, bill {shirt?.BoundBill?.Label}, tailor {shirt?.Creator?.LabelShort}");
                 Target(startMeals = InRack(Meal) + 1);
                 Next(); break;
 
@@ -459,7 +529,7 @@ public partial class SpikeTestComponent : GameComponent
             case 8:
                 if (Waited < 1500) return;
                 Check("unreachable terminals", InRack(Meal) == startMeals && Errors == errorsBefore, $"{InRack(Meal)} meals, {Errors - errorsBefore} new errors");
-                Check("no errors in log", Errors == 0, $"{Errors} errors. {Log.Messages.FirstOrDefault(m => m.type == LogMessageType.Error)?.text}");
+                Check("no errors in log", Errors == 0, $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}");
                 Finish(); break;
         }
     }
@@ -481,7 +551,10 @@ public partial class SpikeTestComponent : GameComponent
         foreach (var p in Map.mapPawns.FreeColonists) p.needs.rest.CurLevelPercentage = 1f;
     }
 
-    private static int Errors => Log.Messages.Where(m => m.type == LogMessageType.Error).Sum(m => m.repeats);
+    // The test deletes visitors and attackers while the game plans their routes in the background, which can fail there. No mod code runs in it.
+    private static bool CausedByRemovingPawns(LogMessage m) => m.text.Contains("PathGridDoorsBlockedJob");
+    private static IEnumerable<LogMessage> ErrorMessages => Log.Messages.Where(m => m.type == LogMessageType.Error && !CausedByRemovingPawns(m));
+    private static int Errors => ErrorMessages.Sum(m => m.repeats);
     private void Target(int n) => ((Bill_Production)((IBillGiver)stove!).BillStack[0]).targetCount = n;
 
     private void Finish()

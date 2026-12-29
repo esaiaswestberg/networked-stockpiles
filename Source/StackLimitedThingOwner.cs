@@ -7,6 +7,7 @@ namespace NetworkedStockpiles;
 public class StackLimitedThingOwner : ThingOwner<Thing>
 {
     public Action? Received;
+    public Action<Thing>? Removed;
 
     public StackLimitedThingOwner() { }
 
@@ -24,5 +25,11 @@ public class StackLimitedThingOwner : ThingOwner<Thing>
         var added = base.TryAdd(item, canMergeWithExistingStacks);
         if (added) Received?.Invoke();
         return added;
+    }
+
+    protected override void NotifyRemoved(Thing item)
+    {
+        base.NotifyRemoved(item);
+        Removed?.Invoke(item);
     }
 }

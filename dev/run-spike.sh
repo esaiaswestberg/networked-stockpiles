@@ -29,13 +29,15 @@ play() { # scenario
   for _ in $(seq "${SPIKE_TIMEOUT:-150}"); do kill -0 $pid 2>/dev/null || break; sleep 1; done
   if kill -0 $pid 2>/dev/null; then echo "$1 timed out, stopping test game $pid"; kill $pid; fi
 }
-# Scenarios run at the same time. "control" is vanilla shelves, for comparison.
+# Up to five scenarios run at the same time. "control" is vanilla shelves, for comparison.
 # "food+mods" also loads the Workshop mods listed in EXTRA_MODS. "food#2" is a second run of the
 # same scenario: colonists are random, so repeats catch problems that one run misses.
-read -r -a scenarios <<< "${SCENARIOS:-storage food leisure feeding control}"
-pids=()
-for n in "${scenarios[@]}"; do play "$n" & pids+=($!); done
-wait "${pids[@]}"
+read -r -a scenarios <<< "${SCENARIOS:-storage food leisure feeding control build rules travel supply}"
+for ((i = 0; i < ${#scenarios[@]}; i += 5)); do
+  pids=()
+  for n in "${scenarios[@]:i:5}"; do play "$n" & pids+=($!); done
+  wait "${pids[@]}"
+done
 ok=0
 for n in "${scenarios[@]}"; do
   echo "== $n ($data/$n)"

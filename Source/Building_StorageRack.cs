@@ -71,6 +71,9 @@ public class Building_StorageRack : Building, IHaulSource, IHaulDestination, ISe
         // The game refreshes its count just before a delivery is complete, so bills
         // would act on an old number and make one item too many.
         contents.Received = () => Map?.resourceCounter.UpdateResourceCounts();
+        // The game never takes items in containers off its list of things to haul, and errors
+        // out if one on that list has since been used up.
+        contents.Removed = t => Map?.listerHaulables.Notify_DeSpawned(t);
     }
 
     public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)

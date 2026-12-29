@@ -17,8 +17,18 @@ public class Building_NetworkTerminal : Building, IHaulDestination, IHaulEnroute
     public Building_NetworkTerminal() => inbox = new TerminalInbox(this);
 
     public bool HaulDestinationEnabled => this.IsPowered();
-    public bool Accepts(Thing t) =>
-        settings!.AllowedToAccept(t) && StorageNetwork.Racks(this).Any(r => r.HasRoomFor(t));
+
+    public bool Accepts(Thing t)
+    {
+        if (!settings!.AllowedToAccept(t)) return false;
+        var racks = StorageNetwork.Racks(this).Where(r => r.HasRoomFor(t));
+        // Something already in one of these racks may only move to a rack with a higher priority.
+        // Otherwise pawns would keep carrying it from the racks to the same racks.
+        if (StorageNetwork.RackOf(t) is { } current && current.Accepts(t) && StorageNetwork.Racks(this).Contains(current))
+            racks = racks.Where(r => r.GetStoreSettings().Priority > current.GetStoreSettings().Priority);
+        return racks.Any();
+    }
+
     public int SpaceRemainingFor(ThingDef stuff) => StorageNetwork.Racks(this).Sum(r => r.SpaceRemainingFor(stuff));
 
     public bool StorageTabVisible => true;
@@ -65,7 +75,8 @@ public class TerminalInbox : ThingOwner<Thing>
     public override int TryAdd(Thing item, int count, bool canMergeWithExistingStacks = true)
     {
         var left = count;
-        foreach (var rack in StorageNetwork.Racks(terminal).Where(r => r.HasRoomFor(item)).ToList())
+        foreach (var rack in StorageNetwork.Racks(terminal).Where(r => r.HasRoomFor(item))
+                     .OrderByDescending(r => r.GetStoreSettings().Priority).ToList())
         {
             // An item that is added whole may be merged away, so read its size first.
             var fits = System.Math.Min(left, rack.Contents.GetCountCanAccept(item, canMergeWithExistingStacks));

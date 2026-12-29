@@ -151,7 +151,7 @@ public partial class SpikeTestComponent
                 foreach (var p in crew) EmptyPockets(p);
                 var found = ChildcareUtility.FindBabyFoodForBaby(A, prisoner);
                 Check("search for a baby's food (no real baby)", StorageNetwork.RackOf(found) != null, $"found {found?.ToString() ?? "nothing"}, Biotech active: {ModsConfig.BiotechActive}");
-                Check("no errors in log", Errors == 0, $"{Errors} errors. {Log.Messages.FirstOrDefault(m => m.type == LogMessageType.Error)?.text}");
+                Check("no errors in log", Errors == 0, $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}");
                 Finish(); break;
         }
     }

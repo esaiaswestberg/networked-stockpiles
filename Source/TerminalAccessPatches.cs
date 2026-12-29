@@ -50,6 +50,16 @@ public static class ReachStoredThingPatch
     }
 }
 
+/// <summary>Clothes can't be worn while they are still in a container, so take them out first.</summary>
+[HarmonyPatch(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Wear))]
+public static class WearStoredApparelPatch
+{
+    public static void Prefix(Apparel newApparel)
+    {
+        if (StorageNetwork.RackOf(newApparel) is { } rack) rack.Contents.Remove(newApparel);
+    }
+}
+
 /// <summary>
 /// Changes the ingredient search for racks in two ways. It skips racks with no reachable
 /// terminal, because the game never checks that and pawns would keep starting jobs they

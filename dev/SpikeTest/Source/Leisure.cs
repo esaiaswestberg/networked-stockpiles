@@ -162,6 +162,7 @@ public partial class SpikeTestComponent
         var chemical = D("Flake").GetCompProperties<CompProperties_Drug>().chemical;
         Check("binge can start", AddictionUtility.CanBingeOnNow(pawn, chemical, DrugCategory.Hard), "all drugs are in racks");
         itemsBefore = Everywhere(Flake);
+        if (pawn.needs.joy != null) pawn.needs.joy.CurLevelPercentage = 0.9f; // or a long hobby starts first
         binging = pawn.mindState.mentalStateHandler.TryStartMentalState(DefDatabase<MentalStateDef>.GetNamed("Binging_DrugExtreme"), forced: true);
         if (binging)
         {
@@ -176,7 +177,8 @@ public partial class SpikeTestComponent
     private void RunBinge(Pawn pawn)
     {
         pawn.needs.rest.CurLevelPercentage = pawn.needs.food.CurLevelPercentage = 0.9f;
-        var step = $"{Waited}:{pawn.CurJob?.def.defName}";
+        if (pawn.needs.joy != null) pawn.needs.joy.CurLevelPercentage = 0.9f; // no long breaks for recreation
+        var step = $"{Waited}:{pawn.CurJob?.def.defName} {pawn.CurJob?.targetA.Thing?.def.defName}";
         if (jobTrace.Length < 300) jobTrace += " " + step;
         var used = itemsBefore - Everywhere(Flake);
         if (used == 0 && Waited < 6000) return;
@@ -207,7 +209,7 @@ public partial class SpikeTestComponent
         }
         var binge = AddictionUtility.CanBingeOnNow(pawn, Flake.GetCompProperties<CompProperties_Drug>().chemical, DrugCategory.Hard);
         Check("nothing without a terminal", chosen.Count == 0 && !binge, chosen.Count == 0 ? $"no job used the racks, binge possible: {binge}" : string.Join(", ", chosen));
-        Check("no errors in log", Errors == 0, $"{Errors} errors. {Log.Messages.FirstOrDefault(m => m.type == LogMessageType.Error)?.text}");
+        Check("no errors in log", Errors == 0, $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}");
         Finish();
     }
 }
