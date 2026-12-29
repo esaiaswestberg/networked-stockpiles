@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>NS_InstallCell</defName>
+    <driverClass>NetworkedStockpiles.JobDriver_InstallCell</driverClass>
+    <reportString>installing TargetA in TargetB.</reportString>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>NS_RemoveCell</defName>
+    <driverClass>NetworkedStockpiles.JobDriver_RemoveCell</driverClass>
+    <reportString>removing TargetB from TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>NS_ManageCells</defName>
+    <label>install and remove storage cells</label>
+    <giverClass>NetworkedStockpiles.WorkGiver_StorageCells</giverClass>
+    <workType>Hauling</workType>
+    <verb>change storage cells in</verb>
+    <gerund>changing storage cells in</gerund>
+    <priorityInType>90</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+</Defs>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <NS_CellLabel>{0} ({1}/{2} stacks)</NS_CellLabel>
+  <NS_StacksStored>Stacks stored: {0} / {1}</NS_StacksStored>
+  <NS_CellsInstalled>Storage cells: {0} / {1}</NS_CellsInstalled>
+  <NS_CellOrders>Cells to install: {0}, to remove: {1}</NS_CellOrders>
+  <NS_ContentsMass>Contents</NS_ContentsMass>
+
+  <NS_NetworkLocked>Network is off. Stored items are locked.</NS_NetworkLocked>
+  <NS_NoController>Locked: no working network controller.</NS_NoController>
+  <NS_NoTerminal>Locked: no working terminal.</NS_NoTerminal>
+  <NS_ConnectedRacks>Connected racks: {0}</NS_ConnectedRacks>
+  <NS_ControllerActive>Racks: {0}, terminals: {1}\nStacks stored: {2} / {3}</NS_ControllerActive>
+  <NS_ControllerSpare>Not in use: this network already has a controller.</NS_ControllerSpare>
+  <NS_AlertNoController>Storage network locked</NS_AlertNoController>
+  <NS_AlertNoControllerDesc>These storage racks have no working network controller, so nothing can be stored in them or taken out.\n\nBuild a network controller on the same network, or give the existing one power.</NS_AlertNoControllerDesc>
+  <NS_AlertConflict>Two network controllers</NS_AlertConflict>
+  <NS_AlertConflictDesc>A storage network uses only one controller. The newer one uses power but does nothing, unless the older one stops working.</NS_AlertConflictDesc>
+
+  <NS_InstallCell>Install cell</NS_InstallCell>
+  <NS_InstallCellDesc>Choose a storage cell for a hauler to put in this rack. Everything inside the cell becomes available on the network.</NS_InstallCellDesc>
+  <NS_InstallEmpty>{0} (holds {1} stacks, {2} available)</NS_InstallEmpty>
+  <NS_NoCells>No storage cells available</NS_NoCells>
+  <NS_NoFreeSlot>All cell slots are in use.</NS_NoFreeSlot>
+  <NS_RemoveCell>Remove cell</NS_RemoveCell>
+  <NS_RemoveCellDesc>Choose a storage cell for a hauler to take out. The cell keeps its items, which stay locked until it is installed again.</NS_RemoveCellDesc>
+  <NS_CancelRemoval>Keep {0} (cancel removal)</NS_CancelRemoval>
+  <NS_CancelInstall>Don't install {0} (cancel order)</NS_CancelInstall>
+</LanguageData>

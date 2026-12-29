@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchTabDef>
+    <defName>NS_ResearchTab</defName>
+    <label>Networked storage</label>
+    <generalTitle>Networked storage projects</generalTitle>
+    <generalDescription>Store items in a compact network, and later let it do more of the work.</generalDescription>
+  </ResearchTabDef>
+
+  <ResearchProjectDef Name="NS_ResearchBase" Abstract="True">
+    <tab>NS_ResearchTab</tab>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_NetworkedStorage</defName>
+    <label>networked storage</label>
+    <description>Build storage racks, network terminals and controllers, and craft basic storage cells.</description>
+    <baseCost>1500</baseCost>
+    <prerequisites>
+      <li>MicroelectronicsBasics</li>
+    </prerequisites>
+    <researchViewX>0.00</researchViewX>
+    <researchViewY>1.00</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_AdvancedCells</defName>
+    <label>advanced storage cells</label>
+    <description>Craft storage cells that hold three times as much as basic ones.</description>
+    <baseCost>2500</baseCost>
+    <prerequisites>
+      <li>NS_NetworkedStorage</li>
+    </prerequisites>
+    <researchViewX>1.00</researchViewX>
+    <researchViewY>0.50</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_StasisCells</defName>
+    <label>stasis cells</label>
+    <description>Craft storage cells that stop food from rotting while they have power.</description>
+    <baseCost>3000</baseCost>
+    <prerequisites>
+      <li>NS_NetworkedStorage</li>
+    </prerequisites>
+    <researchViewX>1.00</researchViewX>
+    <researchViewY>1.50</researchViewY>
+  </ResearchProjectDef>
+</Defs>

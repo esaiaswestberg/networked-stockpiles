@@ -111,6 +111,8 @@ public partial class SpikeTestComponent
                 Fullness = 0.1f;
                 before = WardenWouldDeliver();
                 terminals.Add((Building_NetworkTerminal)Build("NS_NetworkTerminal", Map.Center + new IntVec3(-8, 0, -6)));
+                for (var z = -1; z >= -6; z--) Cable((-1, z));
+                for (var x = -2; x >= -8; x--) Cable((x, -6));
                 Next(); break;
 
             case 403: // The new terminal needs a moment to get power. The prisoner may already be eating.

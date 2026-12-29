@@ -9,7 +9,7 @@ namespace NetworkedStockpiles;
 /// Where pawns deliver and collect items. It holds nothing itself: deliveries go
 /// straight to a rack on the same network.
 /// </summary>
-public class Building_NetworkTerminal : Building, IHaulDestination, IHaulEnroute, IThingHolder
+public class Building_NetworkTerminal : NetworkBuilding, IHaulDestination, IHaulEnroute, IThingHolder
 {
     private readonly TerminalInbox inbox;
     private StorageSettings? settings;
@@ -52,8 +52,14 @@ public class Building_NetworkTerminal : Building, IHaulDestination, IHaulEnroute
         Scribe_Deep.Look(ref settings, "settings", this);
     }
 
-    public override string GetInspectString() =>
-        (base.GetInspectString() + $"\nConnected racks: {StorageNetwork.Racks(this).Count()}").Trim();
+    public override string GetInspectString()
+    {
+        var text = base.GetInspectString();
+        if (!text.NullOrEmpty()) text += "\n";
+        return this.IsPowered() && StorageNetwork.ActiveController(this) == null
+            ? text + "NS_NoController".Translate()
+            : text + "NS_ConnectedRacks".Translate(StorageNetwork.Racks(this).Count());
+    }
 }
 
 /// <summary>

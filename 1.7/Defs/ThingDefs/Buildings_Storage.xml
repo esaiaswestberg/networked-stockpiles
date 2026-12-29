@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>NS_StorageRack</defName>
     <label>storage rack</label>
-    <description>Stores items in compact form. Contents can only be reached while the rack has power.</description>
+    <description>Stores items in compact form. It needs storage cells, which decide how much it can hold. Pawns use the contents from a network terminal, while a network controller is running. Data cable joins the parts of a network. Parts that stand side by side are joined too.</description>
     <thingClass>NetworkedStockpiles.Building_StorageRack</thingClass>
     <category>Building</category>
     <tickerType>Normal</tickerType>
@@ -28,9 +28,9 @@
       <Mass>30</Mass>
       <Flammability>0.5</Flammability>
     </statBases>
-    <designationCategory>Furniture</designationCategory>
+    <designationCategory>NS_Network</designationCategory>
     <researchPrerequisites>
-      <li>MicroelectronicsBasics</li>
+      <li>NS_NetworkedStorage</li>
     </researchPrerequisites>
     <inspectorTabs>
       <li>ITab_Storage</li>
@@ -52,10 +52,13 @@
         </filter>
       </defaultStorageSettings>
     </building>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>100</basePowerConsumption>
+        <basePowerConsumption>50</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
     </comps>
@@ -64,7 +67,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>NS_NetworkTerminal</defName>
     <label>network terminal</label>
-    <description>Pawns store and collect items here. The items are kept in storage racks on the same power grid.</description>
+    <description>Pawns store and collect items here. The items are kept in storage racks on the same data network.</description>
     <thingClass>NetworkedStockpiles.Building_NetworkTerminal</thingClass>
     <category>Building</category>
     <tickerType>Normal</tickerType>
@@ -89,9 +92,9 @@
       <Mass>30</Mass>
       <Flammability>0.5</Flammability>
     </statBases>
-    <designationCategory>Furniture</designationCategory>
+    <designationCategory>NS_Network</designationCategory>
     <researchPrerequisites>
-      <li>MicroelectronicsBasics</li>
+      <li>NS_NetworkedStorage</li>
     </researchPrerequisites>
     <inspectorTabs>
       <li>ITab_Storage</li>
@@ -114,12 +117,137 @@
         </filter>
       </defaultStorageSettings>
     </building>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>100</basePowerConsumption>
+        <basePowerConsumption>50</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
     </comps>
   </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>NS_NetworkController</defName>
+    <label>network controller</label>
+    <description>Runs a storage network. Without a powered controller, everything stored in the network is locked but safe. Each network uses only one controller. Connect devices with data cable.</description>
+    <thingClass>NetworkedStockpiles.Building_NetworkController</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <graphicData>
+      <!-- Placeholder: borrowed base game texture. -->
+      <texPath>Things/Building/Misc/MultiAnalyzer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <size>(2,2)</size>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <costList>
+      <Steel>150</Steel>
+      <Gold>10</Gold>
+      <ComponentIndustrial>8</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>5000</WorkToBuild>
+      <Mass>60</Mass>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <designationCategory>NS_Network</designationCategory>
+    <researchPrerequisites>
+      <li>NS_NetworkedStorage</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>250</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+    </comps>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>NS_DataCable</defName>
+    <label>data cable</label>
+    <description>Joins storage racks, terminals and controllers into one network. It carries no power. Can be placed under walls and other buildings.</description>
+    <thingClass>NetworkedStockpiles.Building_DataCable</thingClass>
+    <category>Building</category>
+    <noRightClickDraftAttack>true</noRightClickDraftAttack>
+    <graphicData>
+      <!-- Placeholder: borrowed base game texture. -->
+      <texPath>Things/Building/Linked/PowerConduit_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(90, 200, 220)</color>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom7</li>
+      </linkFlags>
+      <damageData>
+        <rect>(0,0.35,1,0.3)</rect>
+      </damageData>
+    </graphicData>
+    <uiIconPath>Things/Building/Linked/PowerConduit_MenuIcon</uiIconPath>
+    <uiIconScale>0.7</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <canLandGravshipOn>true</canLandGravshipOn>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Linked/PowerConduit_Blueprint_Atlas</texPath>
+      </blueprintGraphicData>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <resourcesFractionWhenDeconstructed>0</resourcesFractionWhenDeconstructed>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <WorkToBuild>35</WorkToBuild>
+      <Flammability>0.7</Flammability>
+      <Beauty>-2</Beauty>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>1</Steel>
+    </costList>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_DataCable</li>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <designationCategory>NS_Network</designationCategory>
+    <researchPrerequisites>
+      <li>NS_NetworkedStorage</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <DesignationCategoryDef>
+    <defName>NS_Network</defName>
+    <label>storage network</label>
+    <order>450</order>
+    <specialDesignatorClasses>
+      <li>Designator_Cancel</li>
+      <li>Designator_Deconstruct</li>
+    </specialDesignatorClasses>
+  </DesignationCategoryDef>
 </Defs>

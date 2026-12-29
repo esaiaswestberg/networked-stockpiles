@@ -7,24 +7,28 @@ using Verse.AI;
 namespace NetworkedStockpiles;
 
 /// <summary>
-/// Finds which racks and terminals belong together. For now, sharing a power grid stands in
-/// for the data cable, and nothing is cached.
+/// Answers what can be used from where. Buildings share a <see cref="DataNet"/> if data cable joins them.
+/// Each device also needs power of its own, from any power grid.
 /// </summary>
 public static class StorageNetwork
 {
-    public static IEnumerable<Building_StorageRack> Racks(Building_NetworkTerminal terminal) =>
-        Connected<Building_StorageRack>(terminal);
+    public static IEnumerable<Building_StorageRack> Racks(NetworkBuilding from) =>
+        ActiveController(from) == null ? Enumerable.Empty<Building_StorageRack>() : from.Net!.Racks.Where(IsWorking);
 
-    public static IEnumerable<Building_NetworkTerminal> Terminals(Building_StorageRack rack) =>
-        Connected<Building_NetworkTerminal>(rack);
+    public static IEnumerable<Building_NetworkTerminal> Terminals(NetworkBuilding from) =>
+        ActiveController(from) == null ? Enumerable.Empty<Building_NetworkTerminal>() : from.Net!.Terminals.Where(IsWorking);
 
-    private static IEnumerable<T> Connected<T>(Building from) where T : Building
+    /// <summary>The oldest working controller on this device's network, if the device itself works.</summary>
+    public static Building_NetworkController? ActiveController(NetworkBuilding device)
     {
-        if (!from.IsPowered()) return Enumerable.Empty<T>();
-        var net = from.PowerComp.PowerNet;
-        return from.Map.listerBuildings.AllBuildingsColonistOfClass<T>()
-            .Where(b => b.IsPowered() && b.PowerComp.PowerNet == net);
+        if (!device.IsPowered() || device.Net is not { } net) return null;
+        Building_NetworkController? oldest = null;
+        foreach (var controller in net.Controllers)
+            if (IsWorking(controller) && (oldest == null || controller.thingIDNumber < oldest.thingIDNumber)) oldest = controller;
+        return oldest;
     }
+
+    private static bool IsWorking(Building b) => b.IsPowered() && b.Faction == Faction.OfPlayer;
 
     public static bool IsPowered(this Building b) =>
         b.Spawned && b.PowerComp is CompPowerTrader { PowerOn: true, PowerNet: not null };

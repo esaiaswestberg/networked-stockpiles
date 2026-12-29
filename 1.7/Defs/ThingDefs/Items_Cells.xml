@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingCategoryDef>
+    <defName>NS_StorageCells</defName>
+    <label>storage cells</label>
+    <parent>Manufactured</parent>
+    <iconPath>UI/Icons/ThingCategories/Manufactured</iconPath>
+  </ThingCategoryDef>
+
+  <ThingDef Name="NS_CellBase" Abstract="True">
+    <thingClass>NetworkedStockpiles.StorageCell</thingClass>
+    <category>Item</category>
+    <drawerType>MapMeshOnly</drawerType>
+    <resourceReadoutPriority>Middle</resourceReadoutPriority>
+    <useHitPoints>true</useHitPoints>
+    <selectable>true</selectable>
+    <altitudeLayer>Item</altitudeLayer>
+    <!-- Normal, so food inside keeps rotting. -->
+    <tickerType>Normal</tickerType>
+    <stackLimit>1</stackLimit>
+    <alwaysHaulable>true</alwaysHaulable>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <rotatable>false</rotatable>
+    <pathCost>14</pathCost>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <soundInteract>Metal_Drop</soundInteract>
+    <soundDrop>Standard_Drop</soundDrop>
+    <graphicData>
+      <!-- Placeholder: borrowed base game texture. -->
+      <texPath>Things/Item/Resource/ComponentSpacer</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>2</Mass>
+      <Flammability>0.4</Flammability>
+      <DeteriorationRate>1.0</DeteriorationRate>
+      <Beauty>-2</Beauty>
+    </statBases>
+    <thingCategories>
+      <li>NS_StorageCells</li>
+    </thingCategories>
+    <tradeability>Sellable</tradeability>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+    </comps>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_CellBase">
+    <defName>NS_CellBasic</defName>
+    <label>basic storage cell</label>
+    <description>Holds 10 stacks when installed in a storage rack. It keeps its items when it is taken out, but they can't be reached until it is installed again.</description>
+    <statBases>
+      <WorkToMake>3000</WorkToMake>
+    </statBases>
+    <costList>
+      <Steel>30</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>NS_NetworkedStorage</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>4</Crafting>
+      </skillRequirements>
+      <displayPriority>600</displayPriority>
+    </recipeMaker>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.StorageCellProperties">
+        <stacks>10</stacks>
+        <watts>50</watts>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_CellBase">
+    <defName>NS_CellAdvanced</defName>
+    <label>advanced storage cell</label>
+    <description>Holds 30 stacks when installed in a storage rack. It keeps its items when it is taken out, but they can't be reached until it is installed again.</description>
+    <statBases>
+      <WorkToMake>6000</WorkToMake>
+    </statBases>
+    <costList>
+      <Plasteel>30</Plasteel>
+      <ComponentIndustrial>5</ComponentIndustrial>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>NS_AdvancedCells</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <displayPriority>601</displayPriority>
+    </recipeMaker>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.StorageCellProperties">
+        <stacks>30</stacks>
+        <watts>100</watts>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_CellBase">
+    <defName>NS_CellStasis</defName>
+    <label>stasis storage cell</label>
+    <description>Holds 10 stacks when installed in a storage rack, and stops food from rotting while the rack has power. Uses a lot of power. The rack moves its food into stasis cells first.</description>
+    <statBases>
+      <WorkToMake>8000</WorkToMake>
+    </statBases>
+    <costList>
+      <Plasteel>20</Plasteel>
+      <Uranium>5</Uranium>
+      <ComponentIndustrial>5</ComponentIndustrial>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>NS_StasisCells</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+      </skillRequirements>
+      <displayPriority>602</displayPriority>
+    </recipeMaker>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.StorageCellProperties">
+        <stacks>10</stacks>
+        <watts>250</watts>
+        <stasis>true</stasis>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

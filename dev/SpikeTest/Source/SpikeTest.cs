@@ -238,6 +238,24 @@ public partial class SpikeTestComponent : GameComponent
         return (Building)GenSpawn.Spawn(b, at, Map, Rot4.North);
     }
 
+    private Building_NetworkController? controller;
+    private IntVec3 ControllerSpot => Map.Center + new IntVec3(4, 0, 6);
+
+    private void Cable(params (int x, int z)[] cells)
+    {
+        foreach (var (x, z) in cells) Build("NS_DataCable", Map.Center + new IntVec3(x, 0, z));
+    }
+
+    private static StorageCell MakeCell(string def) => (StorageCell)ThingMaker.MakeThing(D(def));
+
+    private Building_StorageRack BuildRack(IntVec3 at, params string[] cells)
+    {
+        var rack = (Building_StorageRack)Build("NS_StorageRack", at);
+        foreach (var cell in cells)
+            if (!rack.Install(MakeCell(cell))) throw new Exception($"no slot for {cell}");
+        return rack;
+    }
+
     private void Drop(ThingDef d, int n, IntVec3 near)
     {
         while (n > 0)
@@ -274,15 +292,23 @@ public partial class SpikeTestComponent : GameComponent
             Map.roofGrid.SetRoof(cell, null);
             Map.areaManager.Home[cell] = true;
         }
-        Build("VanometricPowerCell", c + new IntVec3(0, 0, 4));
+        // Side by side, so they are one power grid. One is not enough for the network and a workbench.
+        for (var x = 0; x < 3; x++) Build("VanometricPowerCell", c + new IntVec3(x, 0, 4));
         if (Control) for (var i = 0; i < 4; i++) Build("Shelf", c + new IntVec3(0, 0, i - 2));
         else
         {
             // Two racks, completely bricked in. Pawns can only get at them through a terminal.
-            for (var i = 0; i < 2; i++) racks.Add((Building_StorageRack)Build("NS_StorageRack", c + new IntVec3(i, 0, 9)));
+            for (var i = 0; i < 2; i++) racks.Add(BuildRack(c + new IntVec3(i, 0, 9), "NS_CellBasic"));
+            controller = (Building_NetworkController)Build("NS_NetworkController", ControllerSpot);
             foreach (var cell in new CellRect(c.x - 1, c.z + 8, 4, 3).EdgeCells) Build("Wall", cell);
             terminals.Add((Building_NetworkTerminal)Build("NS_NetworkTerminal", c));
             terminals.Add((Building_NetworkTerminal)Build("NS_NetworkTerminal", c + new IntVec3(4, 0, 3)));
+        }
+        if (!Control)
+        {
+            // From the racks, under their wall, past the controller and to both terminals. Then a branch for later racks.
+            Cable((1, 8), (1, 7), (2, 7), (3, 7), (3, 6), (3, 5), (3, 4), (3, 3), (3, 2), (3, 1), (3, 0), (2, 0), (1, 0));
+            Cable((-1, 0), (-1, 1), (-1, 2), (-1, 3), (-1, 4), (-2, 4), (-3, 4), (-4, 4), (-4, 5));
         }
         stove = Build("ElectricStove", c + new IntVec3(5, 0, 0));
         spot = Build("CraftingSpot", c + new IntVec3(-5, 0, 0));
@@ -462,6 +488,10 @@ public partial class SpikeTestComponent : GameComponent
                 var resumed = InRack(Meal) >= 7 && InRack(ThingDefOf.WoodLog) == 20;
                 if (!resumed && Waited < 10000) return;
                 Check("resumes", resumed, $"{InRack(Meal)} meals (target 7), {InRack(ThingDefOf.WoodLog)}/20 wood");
+                var looseCell = MakeCell("NS_CellBasic");
+                var gold = ThingMaker.MakeThing(ThingDefOf.Gold); gold.stackCount = 7;
+                looseCell.Contents.TryAdd(gold);
+                GenPlace.TryPlaceThing(looseCell, Map.Center + new IntVec3(-8, 0, -8), Map, ThingPlaceMode.Near);
                 // A half-made shirt has to stay linked to its bill and its tailor.
                 var table = Build("HandTailoringBench", Map.Center + new IntVec3(-7, 0, 1));
                 var shirtBill = AddShirtBill(table);
@@ -480,6 +510,10 @@ public partial class SpikeTestComponent : GameComponent
 
             case 6: // Same contents after a real save and load.
                 if (!loadedNow) return;
+                var loose = Map.listerThings.AllThings.OfType<StorageCell>().FirstOrDefault();
+                Check("cells after loading", racks.All(r => r.Cells.Count == 1 && r.Capacity == 10 && r.Cells[0].Claimed.Count == r.Contents.Count && r.Contents.All(r.Cells[0].Claimed.Contains))
+                    && loose is { Contents.Count: 1 } && loose.Contents[0].stackCount == 7,
+                    $"stacks and claimed per rack {string.Join(", ", racks.Select(r => $"{r.Contents.Count}/{r.Capacity} claimed {r.Cells.Sum(x => x.Claimed.Count)}"))}; loose cell holds {loose?.Contents.ContentsString}");
                 var after = Describe();
                 // Rot goes up in steps of 250 ticks, and one step can pass while saving.
                 static string[] Parts(string s) => s.Split("; ");

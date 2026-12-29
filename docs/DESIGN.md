@@ -26,8 +26,8 @@ Items marked **(proposed)** are suggestions that have not been explicitly agreed
 
 ## 3. Network
 
-- Every network needs exactly one controller. A second one on the same network causes a conflict warning, and the newer one stays inactive **(proposed)**.
-- Data cable is separate from power conduit and can run under walls. Wireless relays come later.
+- Every network needs exactly one controller. A second one on the same network causes a warning, and the newer one stays inactive. It takes over if the older one stops working.
+- Data cable is separate from power conduit and can run under walls. Parts that stand side by side are joined without cable. Each part needs its own power. Wireless relays come later.
 - Growth is limited by power, storage capacity and heat. There are no channels.
 - Without power, all contents are locked but safe.
 
@@ -37,20 +37,20 @@ Controllers, racks and automated machines produce heat. Hot devices take damage 
 
 ## 4. Storage
 
-- Racks hold storage cells. Pawns install, remove and swap cells.
+- Racks hold up to four storage cells. The player chooses cells to install and remove on the rack, and haulers do the work.
 - Capacity is measured in stacks, using each item's own stack limit.
-- Cells keep their contents when removed. They can be carried, moved to another rack or stolen.
+- Cells keep their contents when removed. They can be carried, moved to another rack or stolen. A filled cell weighs as much as its contents, can't be sold, and can't be stored inside another cell.
 - Filters and priorities can be set per rack or cell.
 - Corpses and unique items can be stored. Living pawns and animals cannot.
 - When a rack is destroyed, some of its items drop damaged and the rest are lost. Proposed survival rate: 50%.
 - Stored items count at full value towards colony wealth.
 
-| Cell **(proposed)** | Stacks | Notes |
-|---|---|---|
-| Basic | 10 | First research |
-| Advanced | 30 | Needs plasteel |
-| Spacer | 80 | Needs advanced components |
-| Stasis | 10 | Stops rot, with high power draw |
+| Cell | Stacks | Power | Notes |
+|---|---|---|---|
+| Basic | 10 | 50 W | First research |
+| Advanced | 30 | 100 W | Needs plasteel |
+| Stasis | 10 | 250 W | Stops rot while the rack has power. Food moves into it first. Needs uranium |
+| Spacer | 80 | | Needs advanced components. Not built yet |
 
 **Rot:** perishables rot in normal cells at the normal room-temperature rate, wherever the rack is **(proposed)**. Stasis cells stop rot while powered. This keeps a freezer from replacing stasis cells.
 
@@ -177,7 +177,8 @@ The spike confirmed the storage model. RimWorld already supports containers that
 | Choosing clothes | Works through terminals. The game found stored clothes but could not put them on |
 | Map portals | The search finds stored items. Carrying them in is not tested, because no portal exists without Anomaly or Odyssey |
 | Slaves | Store items and eat stored meals |
-| Losing a rack | Everything drops, both when destroyed and when deconstructed. The planned partial loss is not built |
+| Losing a rack | The cells drop with their contents, both when destroyed and when deconstructed. The planned partial loss is not built |
+| Controller, cells and cable | Work, also after saving and loading. A rack keeps all items in one container, as the game expects, and each cell remembers which stacks are its own. Taking a cell out stops jobs that were about to fetch its items |
 | Solar flare | Contents are locked, and usable again afterwards |
 | Research and building | Hidden until Microelectronics is researched, then built from stored materials |
 
@@ -205,14 +206,12 @@ An item in a rack never moves to a terminal of the same network, unless another 
 
 Known shortcuts in the spike:
 
-- Sharing a power grid stands in for the data cable. There is no controller or cells.
-- Connected racks and terminals are looked up every time. This must be cached before large colonies are practical.
 - Depositing takes 60 ticks, but collecting is instant. The plan calls for a short work time for both.
 - Every job in the table above is proven unless it says otherwise. Some jobs still use a search that ignores containers and are untested: dyeing clothes and hair, applying techprints, extra ingredients for biosculpter cycles, psychic ritual offerings (Anomaly), and hemogen and other gene or growth vat supplies (Biotech).
 
 ### Automated test
 
-`dev/run-spike.sh` plays nine scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat.
+`dev/run-spike.sh` plays eleven scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat.
 
 Colonists and their ideology are random, so repeats matter. A cannibal colony, for example, refuses to pack ordinary meals from racks and stockpiles alike. Clearing the map can open an ancient vault whose mechanoids attack the colony, so the test removes such dangers first.
 

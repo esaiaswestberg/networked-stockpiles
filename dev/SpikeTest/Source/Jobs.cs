@@ -19,7 +19,7 @@ public partial class SpikeTestComponent
     /// <summary>Starts, then waits until it is done or out of time. Quiet steps are meant to run the full time.</summary>
     private sealed record Step(string Name, int Ticks, Action Start, Func<bool> Done, Func<string> Detail, bool FullTime = false);
 
-    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply";
+    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply" or "cells" or "network";
     private List<Step>? steps;
     private bool stepStarted;
     private string stepJobs = "";
@@ -40,7 +40,7 @@ public partial class SpikeTestComponent
             foreach (var s in p.skills.skills) s.Level = 20; // no failed construction
             EmptyPockets(p);
         }
-        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], _ => TravelSteps() };
+        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], "cells" => CellSteps(), "network" => NetworkSteps(), _ => TravelSteps() };
         steps.Add(new Step("no errors in log", 1, () => { }, () => Errors == 0,
             () => $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}"));
         Out($"Ready, mods: {string.Join(", ", ModsConfig.ActiveModsInLoadOrder.Select(m => m.PackageId))}");
@@ -95,6 +95,8 @@ public partial class SpikeTestComponent
         }
     }
 
+    private int InLooseCells(ThingDef d) => Map.listerThings.AllThings.OfType<StorageCell>().Sum(x => x.Contents.Where(t => t.def == d).Sum(t => t.stackCount));
+
     private void Clear()
     {
         // Pawns first: ending a job can drop what they carry.
@@ -104,7 +106,7 @@ public partial class SpikeTestComponent
             p.carryTracker.DestroyCarriedThing();
             EmptyPockets(p);
         }
-        foreach (var r in racks) r.Contents.ClearAndDestroyContents();
+        foreach (var r in Map.listerBuildings.AllBuildingsColonistOfClass<Building_StorageRack>().ToList()) r.Contents.ClearAndDestroyContents();
         foreach (var t in Map.listerThings.AllThings.Where(t => t.def.category == ThingCategory.Item).ToList()) t.Destroy();
     }
 
@@ -125,12 +127,12 @@ public partial class SpikeTestComponent
 
         var list = new List<Step>
         {
-            new("needs Microelectronics research", 1, () =>
+            new("needs networked storage research", 1, () =>
             {
                 StoreIn(0, Steel, 225); StoreIn(0, Component, 20); StoreIn(0, ThingDefOf.WoodLog, 60); StoreIn(0, D("Wort"), 25);
                 Find.ResearchManager.ResetAllProgress();
-                var locked = !D("NS_StorageRack").IsResearchFinished && !D("NS_NetworkTerminal").IsResearchFinished;
-                Find.ResearchManager.FinishProject(DefDatabase<ResearchProjectDef>.GetNamed("MicroelectronicsBasics"), false, null, false);
+                var locked = !D("NS_NetworkController").IsResearchFinished && !D("NS_StorageRack").IsResearchFinished && !D("NS_NetworkTerminal").IsResearchFinished;
+                Find.ResearchManager.FinishProject(DefDatabase<ResearchProjectDef>.GetNamed("NS_NetworkedStorage"), false, null, false);
                 research = locked && D("NS_StorageRack").IsResearchFinished && D("NS_NetworkTerminal").IsResearchFinished;
             }, () => research, () => "locked before the research and available after it"),
             new("build a rack from stored materials", 8000, () => GenConstruct.PlaceBlueprintForBuild(D("NS_StorageRack"), spotForRack, Map, Rot4.North, Faction.OfPlayer, null),
@@ -151,17 +153,18 @@ public partial class SpikeTestComponent
                 Clear();
                 foreach (var p in crew) p.drafter.Drafted = true;
                 extra ??= (Building_StorageRack)Build("NS_StorageRack", spotForRack);
+                extra.Install(MakeCell("NS_CellBasic"));
                 extra.Contents.TryAdd(ThingMaker.MakeThing(D("Gold")));
                 var steel = ThingMaker.MakeThing(Steel); steel.stackCount = 75; extra.Contents.TryAdd(steel);
                 extra.Destroy(DestroyMode.KillFinalize);
-            }, () => OnMap(Steel) >= 75 && OnMap(D("Gold")) == 1, () => $"{OnMap(Steel)} steel (75 stored, rest is rubble) and {OnMap(D("Gold"))}/1 gold on the ground"),
+            }, () => InLooseCells(Steel) == 75 && InLooseCells(D("Gold")) == 1, () => $"{InLooseCells(Steel)}/75 steel and {InLooseCells(D("Gold"))}/1 gold in the cell that fell out"),
             new("deconstructed rack drops everything", 1, () =>
             {
                 Clear();
-                var rack = (Building_StorageRack)Build("NS_StorageRack", spotForRack);
+                var rack = BuildRack(spotForRack, "NS_CellBasic");
                 rack.Contents.TryAdd(ThingMaker.MakeThing(D("Gold")));
                 rack.Destroy(DestroyMode.Deconstruct);
-            }, () => OnMap(D("Gold")) == 1, () => $"{OnMap(D("Gold"))}/1 gold on the ground"),
+            }, () => InLooseCells(D("Gold")) == 1, () => $"{InLooseCells(D("Gold"))}/1 gold in the cell that fell out"),
             new("solar flare locks the racks", 300, () =>
             {
                 Clear();
