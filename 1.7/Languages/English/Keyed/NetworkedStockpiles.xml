@@ -136,4 +136,14 @@
   <NS_OrderDone>Order finished: {0}</NS_OrderDone>
   <NS_AlertOrderStuck>Crafting order stuck</NS_AlertOrderStuck>
   <NS_AlertOrderStuckDesc>These orders are waiting for items that the network doesn't have, and that no automated machine can make:\n\n{0}\n\nAdd the items to the network, or cancel the order at the crafting processor.</NS_AlertOrderStuckDesc>
+
+  <NS_DroneCollect>Collect items</NS_DroneCollect>
+  <NS_DroneCollectDesc>Let the drones bring loose items to the network. A drone carries up to 25 kg.</NS_DroneCollectDesc>
+  <NS_DroneDeliver>Deliver materials</NS_DroneDeliver>
+  <NS_DroneDeliverDesc>Let the drones bring materials from the network to construction sites. Reserves are left alone.</NS_DroneDeliverDesc>
+  <NS_Drones>Drones: {0} docked, {1} flying</NS_Drones>
+  <NS_DroneCharge>Charge: {0}</NS_DroneCharge>
+  <NS_DroneCarries>Carries: {0}</NS_DroneCarries>
+  <NS_DroneReplacing>Building a new drone: {0} left</NS_DroneReplacing>
+  <NS_DroneReplaceNeeds>A new drone needs 40 steel and 2 components from the network.</NS_DroneReplaceNeeds>
 </LanguageData>

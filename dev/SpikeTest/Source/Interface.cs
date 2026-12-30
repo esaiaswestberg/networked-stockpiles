@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -161,6 +162,14 @@ public partial class SpikeTestComponent
             lookedAt = machine;
         }
         Build("NS_CraftingProcessor", o + new IntVec3(15, 0, -5));
+        var dock = (Building_DroneDock)Build("NS_DroneDock", o + new IntVec3(15, 0, -8));
+        for (var i = 0; i < 2; i++)
+        {
+            AccessTools.Method(typeof(Building_DroneDock), "Launch").Invoke(dock, [dock.Docked[0]]);
+            dock.Flying[i].Position = dock.Position + new IntVec3(3 + 2 * i, 0, i);
+        }
+        var load = ThingMaker.MakeThing(Steel); load.stackCount = 50;
+        dock.Flying[1].Cargo.TryAdd(load);
         var i2 = 0;
         foreach (var name in new[] { "NS_CellBasic", "NS_CellAdvanced", "NS_CellStasis", "NS_CellSpacer", "NS_QualityModule" }) GenSpawn.Spawn(ThingMaker.MakeThing(D(name)), o + new IntVec3(10 + i2++, 0, -1), Map);
         Find.CameraDriver.SetRootPosAndSize((o + new IntVec3(7, 0, 2)).ToVector3Shifted(), 7f);

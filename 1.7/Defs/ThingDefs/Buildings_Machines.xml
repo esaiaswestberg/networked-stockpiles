@@ -257,6 +257,83 @@
     </comps>
   </ThingDef>
 
+  <ThingDef ParentName="BuildingBase">
+    <defName>NS_DroneDock</defName>
+    <label>drone dock</label>
+    <description>Home and charger of two drones. They bring loose items to the storage network, and materials from it to construction sites. A drone carries up to 25 kg, and has to charge between flights. Lost drones are replaced from the network's stock.</description>
+    <thingClass>NetworkedStockpiles.Building_DroneDock</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_DroneDock</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <size>(2,2)</size>
+    <costList>
+      <Steel>150</Steel>
+      <Plasteel>50</Plasteel>
+      <ComponentIndustrial>10</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>5000</WorkToBuild>
+      <Mass>30</Mass>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <designationCategory>NS_Network</designationCategory>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <researchPrerequisites>
+      <li>NS_DeliveryDrones</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>400</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Stunnable">
+        <affectedDamageDefs>
+          <li>EMP</li>
+        </affectedDamageDefs>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>NS_DeliveryDrone</defName>
+    <label>delivery drone</label>
+    <description>A small drone that carries items for a storage network. It flies over furniture and water, but not through walls.</description>
+    <thingClass>NetworkedStockpiles.DeliveryDrone</thingClass>
+    <category>None</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Skyfaller</altitudeLayer>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_DeliveryDrone</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <rotatable>false</rotatable>
+    <drawGUIOverlay>false</drawGUIOverlay>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <MarketValue>0</MarketValue>
+    </statBases>
+  </ThingDef>
+
   <ThingDef ParentName="ResourceBase">
     <defName>NS_QualityModule</defName>
     <label>quality module</label>

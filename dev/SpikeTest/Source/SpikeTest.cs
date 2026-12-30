@@ -527,6 +527,14 @@ public partial class SpikeTestComponent : GameComponent
                 var craft = processor.Order(Meal, null, 5); craft.Made = 2;
                 AccessTools.Field(typeof(Building_Machine), "plannedBy").SetValue(kitchen, processor);
                 AccessTools.Field(typeof(Building_Machine), "plannedOrder").SetValue(kitchen, craft.Id);
+                var dock = (Building_DroneDock)Build("NS_DroneDock", Map.Center + new IntVec3(9, 0, -9));
+                Drop(ThingDefOf.Plasteel, 7, dock.Position + new IntVec3(-3, 0, 0));
+                AccessTools.Method(typeof(Building_DroneDock), "Launch").Invoke(dock, [dock.Docked[0]]);
+                var plasteel = Map.listerThings.ThingsOfDef(ThingDefOf.Plasteel).Single();
+                dock.Flying[0].StartCollecting(plasteel, dock.Flying[0].PathTo(dock.Position, Map, plasteel)!);
+                var load = ThingMaker.MakeThing(ThingDefOf.Uranium); load.stackCount = 3;
+                dock.Flying[0].Cargo.TryAdd(load);
+                dock.Collects = false;
                 GameDataSaveLoader.SaveGame(SaveName);
                 GameDataSaveLoader.LoadGame(SaveName);
                 break;
@@ -550,6 +558,11 @@ public partial class SpikeTestComponent : GameComponent
                 var orders = Map.listerBuildings.AllBuildingsColonistOfClass<Building_CraftingProcessor>().Single();
                 Check("an order after loading", orders.Orders.Single() is { Count: 5, Made: 2 } kept && kept.Product == Meal && machine.PlannedBy == orders && orders.WorkingOn(kept).Single() == machine, orders.GetInspectString().Replace("\n", " | "));
                 orders.Destroy();
+                var home = Map.listerBuildings.AllBuildingsColonistOfClass<Building_DroneDock>().Single();
+                Check("drones after loading", home.Docked.Count == 1 && home.Flying.Single() is { Target: { } to } flyer && to.def == ThingDefOf.Plasteel && flyer.Dock == home && flyer.Cargo.TotalStackCountOfDef(ThingDefOf.Uranium) == 3 && !home.Collects,
+                    $"{home.Docked.Count} docked, {home.Flying.Count} flying");
+                home.Flying[0].Cargo.ClearAndDestroyContents(); home.Destroy();
+                foreach (var t in Map.listerThings.ThingsOfDef(ThingDefOf.Plasteel).ToList()) t.Destroy();
                 machine.Destroy();
                 Check("network settings after loading", records.Reserves.GetValueOrDefault(ThingDefOf.Gold) == 5 && records.Warnings.GetValueOrDefault(ThingDefOf.Gold) == 6
                     && records.History.TryGetValue(Rice, out var rice) && rice.TakeLast(2).SequenceEqual([12, 34])

@@ -86,7 +86,12 @@ public partial class SpikeTestComponent
                 racks[1].Contents.TryAdd(ThingMaker.MakeThing(module));
                 fabricator.GetGizmos().OfType<Command_Toggle>().Single(g => g.icon == module.uiIcon).toggleAction();
             }, () => fabricator.HasModule && InRack(module) + OnMap(module) == 0, () => $"installed {fabricator.HasModule}, {InRack(module)} modules left"),
-            new("then it can do it", 15000, () => Rest(true), () => InRack(component) == 11, () => $"{InRack(component)}/11 components. {Says(fabricator)}"),
+            new("then it can do it", 15000, () => Rest(true), () =>
+            {
+                // A colonist who repairs a random breakdown would use up a component.
+                foreach (var b in Map.listerBuildings.allBuildingsColonist) if (b.IsBrokenDown()) b.GetComp<CompBreakdownable>().Notify_Repaired();
+                return InRack(component) == 11;
+            }, () => $"{InRack(component)}/11 components. {Says(fabricator)}"),
             new("better quality with a module, but not the best", 25000, () => { Fresh(); tailor.InstallModule(); StoreIn(0, ThingDefOf.Cloth, 675); Order(tailor, "Make_Apparel_BasicShirt", 6); },
                 () => InRack(shirt) == 6 && Qualities(shirt).All(q => q <= QualityCategory.Good) && Qualities(shirt).Any(q => q == QualityCategory.Good), () => $"{InRack(shirt)}/6 shirts: {List(Qualities(shirt))}"),
             new("taking the module out", 1, () => { var g = tailor.GetGizmos().OfType<Command_Toggle>().Single(x => x.icon == module.uiIcon); g.toggleAction(); g.toggleAction(); },

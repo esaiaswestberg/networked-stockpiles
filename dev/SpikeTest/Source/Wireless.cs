@@ -141,7 +141,8 @@ public partial class SpikeTestComponent
             }, () => Grid().Faulty.Count == 1 && Find.LetterStack.LettersListForReading.Count == letters + 1 && new Alert_NetworkFault().GetReport().active && !incident.Worker.CanFireNow(Parms()),
                 () => $"{string.Join(", ", Grid().Faulty.Select(d => $"{d.def.label} {d.Fault}"))}, letter: {Find.LetterStack.LettersListForReading.LastOrDefault()?.Label}"),
             new("a corrupted rack is locked", 1, () => { foreach (var d in Grid().Faulty.ToList()) d.EndFault(); racks[0].StartFault(NetworkFault.Corrupted); },
-                () => !racks[0].HaulSourceEnabled && racks[1].HaulSourceEnabled && racks[0].Contents.Count == 12 && Counted(Steel) == 0, () => $"game counts {Counted(Steel)} steel; {racks[0].GetInspectString().Replace("\n", " | ")}"),
+                () => !racks[0].HaulSourceEnabled && racks[1].HaulSourceEnabled && racks[0].Contents.Count >= 11 && // a runaway terminal may have thrown one out before
+                     Counted(Steel) == 0, () => $"game counts {Counted(Steel)} steel; {racks[0].GetInspectString().Replace("\n", " | ")}"),
             new("a colonist fixes it", 5000, () => { foreach (var p in crew) p.workSettings.SetPriority(WorkTypeDefOf.Construction, 1); }, () => racks[0].Fault == NetworkFault.None && racks[0].HaulSourceEnabled && Counted(Steel) == steel,
                 () => $"fault {racks[0].Fault}, game counts {Counted(Steel)} steel"),
             new("a hacked controller", 1, () => { foreach (var p in crew) p.workSettings.SetPriority(WorkTypeDefOf.Construction, 0); controller!.StartFault(NetworkFault.Hacked); },

@@ -330,6 +330,35 @@ def processor():
     return c
 
 
+def drone():
+    c = Canvas(128)
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            c.poly([(64, 60), (64, 68), (64 + dx * 36, 64 + dy * 34 + 4), (64 + dx * 36, 64 + dy * 34 - 4)], STEEL_DARK, 3)
+            c.circle(64 + dx * 36, 64 + dy * 34, 20, STEEL_LIGHT, 2, alpha=0.55)
+            c.circle(64 + dx * 36, 64 + dy * 34, 5, STEEL_DARK, 2)
+    c.rect(44, 42, 84, 88, (STEEL_LIGHT, STEEL_DARK), 10, 4)
+    c.circle(64, 60, 8, CYAN, 3)
+    c.glow(64, 60, 22, CYAN, 0.4)
+    c.rect(54, 76, 74, 81, ORANGE, 2, 1)
+    return c
+
+
+def dock():
+    c = Canvas(256)
+    c.rect(18, 22, 238, 238, (STEEL_LIGHT, STEEL_DARK), 14, 6)
+    c.rect(32, 36, 224, 180, ((62, 67, 75), (46, 50, 57)), 8, 4)
+    for x in (80, 176):
+        c.circle(x, 108, 42, ORANGE)
+        c.circle(x, 108, 37, (54, 59, 66))
+        c.circle(x, 108, 7, CYAN, 2)
+    c.rect(32, 194, 224, 222, ((98, 103, 111), (74, 79, 87)), 5, 3)
+    for i in range(5):
+        c.circle(52 + i * 20, 208, 5, CYAN if i < 3 else GREEN, 2)
+    vents(c, 164, 210, 200, 3, 7)
+    return c
+
+
 def quality_module():
     c = Canvas(128)
     for i in range(4):
@@ -434,6 +463,8 @@ def main():
         sprites[f"NS_Auto{kind}"] = machine(kind)
     sprites["NS_QualityModule"] = quality_module()
     sprites["NS_CraftingProcessor"] = processor()
+    sprites["NS_DroneDock"] = dock()
+    sprites["NS_DeliveryDrone"] = drone()
     sprites["NS_DataCable_Atlas"] = cable(False)
     sprites["NS_DataCable_Blueprint_Atlas"] = cable(True)
     sprites["NS_DataCable_MenuIcon"] = cable_icon()

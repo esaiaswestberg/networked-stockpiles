@@ -136,9 +136,9 @@ public class Building_NetworkTerminal : NetworkBuilding, IHaulDestination, IHaul
 /// </summary>
 public class TerminalInbox : ThingOwner<Thing>
 {
-    private readonly Building_NetworkTerminal terminal;
+    private readonly NetworkBuilding terminal;
 
-    public TerminalInbox(Building_NetworkTerminal terminal) : base(terminal) => this.terminal = terminal;
+    public TerminalInbox(NetworkBuilding terminal) : base(terminal as IThingHolder) => this.terminal = terminal;
 
     public override int GetCountCanAccept(Thing item, bool canMergeWithExistingStacks = true)
     {
