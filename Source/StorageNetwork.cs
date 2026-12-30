@@ -16,6 +16,10 @@ public static class StorageNetwork
 
     public static IReadOnlyList<Building_NetworkTerminal> Terminals(NetworkBuilding from) => Working(from)?.Terminals ?? [];
 
+    public static IReadOnlyList<Building_Machine> Machines(NetworkBuilding from) => Working(from)?.Machines ?? [];
+
+    public static IReadOnlyList<Building_CraftingProcessor> Processors(NetworkBuilding from) => Working(from)?.Processors ?? [];
+
     /// <summary>Whether anyone can get at a rack: through a terminal, or at a linked workbench.</summary>
     public static bool IsOpen(Building_StorageRack rack) =>
         Working(rack) is { } now && (now.Terminals.Length > 0 || now.HasLink);

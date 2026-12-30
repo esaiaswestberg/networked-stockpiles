@@ -315,6 +315,21 @@ def machine(kind):
     return c
 
 
+def processor():
+    c = Canvas(256)
+    cabinet(c, 40, 22, 216, 232, 46)
+    c.rect(56, 78, 200, 176, ((22, 66, 78), (14, 40, 50)), 8, 5)
+    for x, y in ((92, 146), (128, 146), (164, 146)):  # parts that become one item
+        c.poly([(126, 108), (130, 108), (x + 2, y), (x - 2, y)], CYAN_DARK)
+        c.rect(x - 11, y - 9, x + 11, y + 11, (GREEN if x != 164 else ORANGE), 4, 3)
+    c.rect(112, 90, 144, 118, CYAN, 5, 3)
+    c.glow(128, 104, 60, CYAN, 0.35)
+    for i in range(3):
+        c.circle(72 + i * 18, 204, 5, (GREEN, CYAN, GOLD)[i], 2)
+    vents(c, 130, 192, 196, 3, 10)
+    return c
+
+
 def quality_module():
     c = Canvas(128)
     for i in range(4):
@@ -418,6 +433,7 @@ def main():
     for kind in ("Refinery", "Kitchen", "Fabricator", "Tailor", "DrugLab"):
         sprites[f"NS_Auto{kind}"] = machine(kind)
     sprites["NS_QualityModule"] = quality_module()
+    sprites["NS_CraftingProcessor"] = processor()
     sprites["NS_DataCable_Atlas"] = cable(False)
     sprites["NS_DataCable_Blueprint_Atlas"] = cable(True)
     sprites["NS_DataCable_MenuIcon"] = cable_icon()

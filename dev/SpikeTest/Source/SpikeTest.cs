@@ -523,6 +523,10 @@ public partial class SpikeTestComponent : GameComponent
                 AccessTools.Field(typeof(Building_Machine), "workLeft").SetValue(kitchen, 123f);
                 var inside = ThingMaker.MakeThing(Rice); inside.stackCount = 10;
                 kitchen.GetDirectlyHeldThings().TryAdd(inside);
+                var processor = (Building_CraftingProcessor)Build("NS_CraftingProcessor", Map.Center + new IntVec3(15, 0, 9));
+                var craft = processor.Order(Meal, null, 5); craft.Made = 2;
+                AccessTools.Field(typeof(Building_Machine), "plannedBy").SetValue(kitchen, processor);
+                AccessTools.Field(typeof(Building_Machine), "plannedOrder").SetValue(kitchen, craft.Id);
                 GameDataSaveLoader.SaveGame(SaveName);
                 GameDataSaveLoader.LoadGame(SaveName);
                 break;
@@ -543,6 +547,9 @@ public partial class SpikeTestComponent : GameComponent
                 Check("a machine after loading", machine.HasModule && machine.IsMaking && machine.BillStack.Count == 1 && ((Bill_Production)machine.BillStack[0]).targetCount == 7
                     && AccessTools.Field(typeof(Building_Machine), "bill").GetValue(machine) == machine.BillStack[0] && machine.GetDirectlyHeldThings().Single().stackCount == 10
                     && (float)AccessTools.Field(typeof(Building_Machine), "workLeft").GetValue(machine) == 123f, machine.GetInspectString().Replace("\n", " | "));
+                var orders = Map.listerBuildings.AllBuildingsColonistOfClass<Building_CraftingProcessor>().Single();
+                Check("an order after loading", orders.Orders.Single() is { Count: 5, Made: 2 } kept && kept.Product == Meal && machine.PlannedBy == orders && orders.WorkingOn(kept).Single() == machine, orders.GetInspectString().Replace("\n", " | "));
+                orders.Destroy();
                 machine.Destroy();
                 Check("network settings after loading", records.Reserves.GetValueOrDefault(ThingDefOf.Gold) == 5 && records.Warnings.GetValueOrDefault(ThingDefOf.Gold) == 6
                     && records.History.TryGetValue(Rice, out var rice) && rice.TakeLast(2).SequenceEqual([12, 34])

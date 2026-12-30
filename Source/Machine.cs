@@ -50,6 +50,11 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
         AccessTools.Method(typeof(WorkGiver_DoBill), "TryFindBestBillIngredientsInSet"));
 
     private BillStack bills;
+    // Holds the one bill a crafting processor has given this machine.
+    private BillStack planned;
+    private Building_CraftingProcessor? plannedBy;
+    private int plannedOrder;
+    private bool plannedIsFinal;
     // Ingredients while there is a recipe, and otherwise things waiting for room in the racks.
     private ThingOwner<Thing> contents;
     private RecipeDef? recipe;
@@ -63,6 +68,7 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
     public Building_Machine()
     {
         bills = new BillStack(this);
+        planned = new BillStack(this);
         contents = new ThingOwner<Thing>(this, oneStackOnly: false);
     }
 
@@ -77,6 +83,12 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
     public void GetChildHolders(List<IThingHolder> outChildren) => ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, contents);
 
     public bool IsMaking => recipe != null;
+    public Building_CraftingProcessor? PlannedBy => plannedBy;
+    public int PlannedOrder => plannedOrder;
+    public bool PlannedIsFinal => plannedIsFinal;
+    /// <summary>What it is making for a crafting processor.</summary>
+    public RecipeDef? PlannedRecipe => plannedBy != null ? recipe : null;
+    public bool CanMake(RecipeDef wanted) => wanted.skillRequirements?.Any(s => s.minLevel > Skill) != true;
     public bool HasModule => hasModule;
     public bool NeedsModuleInstalled => wantsModule && !hasModule;
     public int Skill => hasModule ? AdvancedSkill : BasicSkill;
@@ -105,6 +117,7 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
             {
                 recipe = null; // the ingredients go back
                 bill = null;
+                EndPlanned();
             }
             else
             {
@@ -161,28 +174,66 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
     private void StartNext()
     {
         problem = null;
+        foreach (var processor in StorageNetwork.Processors(this))
+            if (processor.GiveWork(this)) return;
         foreach (var next in bills)
         {
             if (!next.ShouldDoNow() || !next.recipe.AvailableNow) continue;
-            if (next.recipe.skillRequirements?.Any(s => s.minLevel > Skill) == true)
+            if (!CanMake(next.recipe))
             {
                 problem ??= (hasModule ? "NS_MachineTooHard" : "NS_MachineNeedsModule").Translate(next.LabelCap);
                 continue;
             }
-            var chosen = new List<ThingCount>();
-            if (!TryChooseIngredients(next, chosen))
-            {
-                problem ??= "NS_MachineNoIngredients".Translate(next.LabelCap);
-                continue;
-            }
-            foreach (var part in chosen)
-                if (StorageNetwork.RackOf(part.Thing) is { } rack)
-                    rack.Contents.TryTransferToContainer(part.Thing, contents, part.Count, out _, canMergeWithExistingStacks: false);
-            (bill, recipe) = (next, next.recipe);
-            problem = null;
-            workTotal = workLeft = Mathf.Max(1f, WorkFor(next));
-            return;
+            if (TryStart(next)) return;
+            problem ??= "NS_MachineNoIngredients".Translate(next.LabelCap);
         }
+    }
+
+    private bool TryStart(Bill next)
+    {
+        var chosen = new List<ThingCount>();
+        if (!TryChooseIngredients(next, chosen)) return false;
+        foreach (var part in chosen)
+            if (StorageNetwork.RackOf(part.Thing) is { } rack)
+                rack.Contents.TryTransferToContainer(part.Thing, contents, part.Count, out _, canMergeWithExistingStacks: false);
+        (bill, recipe) = (next, next.recipe);
+        problem = null;
+        workTotal = workLeft = Mathf.Max(1f, WorkFor(next));
+        return true;
+    }
+
+    /// <summary>Starts one step of an order, if its ingredients are there.</summary>
+    public bool StartPlanned(Building_CraftingProcessor by, CraftOrder order, CraftPlan.Step step)
+    {
+        var next = step.Recipe.MakeNewBill();
+        if (next is Bill_Production production) production.repeatMode = BillRepeatModeDefOf.Forever; // no message for every single part
+        // Only what was planned: the chosen material, and nothing that another step needs.
+        foreach (var other in next.ingredientFilter.AllowedThingDefs.ToList())
+            if (!step.Uses.Contains(other)) next.ingredientFilter.SetAllow(other, false);
+        foreach (var used in step.Uses)
+            if (step.Recipe.fixedIngredientFilter.Allows(used)) next.ingredientFilter.SetAllow(used, true);
+        planned.Clear();
+        planned.AddBill(next);
+        if (!TryStart(next))
+        {
+            planned.Clear();
+            return false;
+        }
+        (plannedBy, plannedOrder, plannedIsFinal) = (by, order.Id, step.Final);
+        return true;
+    }
+
+    /// <summary>The order was cancelled. The ingredients go back at the next opportunity.</summary>
+    public void CancelPlanned()
+    {
+        foreach (var old in planned.Bills.ToList()) planned.Delete(old);
+    }
+
+    private void EndPlanned()
+    {
+        planned.Clear();
+        plannedBy = null;
+        plannedIsFinal = false;
     }
 
     private float WorkFor(Bill next)
@@ -236,6 +287,13 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
             made.Worker.ConsumeIngredient(thing, made, Map);
         }
         recipe = null;
+        if (plannedBy != null)
+        {
+            var (by, order, final) = (plannedBy, plannedOrder, plannedIsFinal);
+            bill = null;
+            EndPlanned();
+            if (final) by.Notify_Made(order, products.Sum(p => p.stackCount));
+        }
         foreach (var product in products) contents.TryAdd(product, canMergeWithExistingStacks: false);
         if (Rand.Chance(workTotal / Props.speed / WearTicks) && GetComp<CompBreakdownable>() is { BrokenDown: false } wear) wear.DoBreakdown();
     }
@@ -292,6 +350,7 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
             RemoveModule(map);
             contents.TryDropAll(Position, map, ThingPlaceMode.Near);
             recipe = null;
+            EndPlanned();
         }
         base.DeSpawn(mode);
     }
@@ -336,6 +395,10 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
     {
         base.ExposeData();
         Scribe_Deep.Look(ref bills, "bills", this);
+        Scribe_Deep.Look(ref planned, "planned", this);
+        Scribe_References.Look(ref plannedBy, "plannedBy");
+        Scribe_Values.Look(ref plannedOrder, "plannedOrder");
+        Scribe_Values.Look(ref plannedIsFinal, "plannedIsFinal");
         Scribe_Deep.Look(ref contents, "contents", this);
         Scribe_Defs.Look(ref recipe, "recipe");
         Scribe_References.Look(ref bill, "bill");
@@ -345,6 +408,7 @@ public class Building_Machine : NetworkBuilding, IBillGiver, IThingHolder
         Scribe_Values.Look(ref hasModule, "hasModule");
         Scribe_Values.Look(ref wantsModule, "wantsModule");
         bills ??= new BillStack(this);
+        planned ??= new BillStack(this);
         contents ??= new ThingOwner<Thing>(this, oneStackOnly: false);
     }
 }

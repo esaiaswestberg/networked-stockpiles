@@ -8,11 +8,15 @@ namespace NetworkedStockpiles;
 /// <summary>The devices of a network that work at a certain moment. Never changes once made.</summary>
 public class WorkingDevices
 {
-    public readonly int Tick = Find.TickManager.TicksGame;
+    private readonly int tick = Find.TickManager.TicksGame, frame = RealTime.frameCount;
+    /// <summary>The clock stands still while the game is paused, but power can still be connected then. So the frame counts too.</summary>
+    public bool UpToDate => tick == Find.TickManager.TicksGame && frame == RealTime.frameCount;
     /// <summary>The oldest one is in charge.</summary>
     public readonly Building_NetworkController? Controller;
     public readonly Building_StorageRack[] Racks;
     public readonly Building_NetworkTerminal[] Terminals;
+    public readonly Building_Machine[] Machines;
+    public readonly Building_CraftingProcessor[] Processors;
     public readonly bool HasLink;
 
     public WorkingDevices(DataNet net)
@@ -20,6 +24,8 @@ public class WorkingDevices
         Controller = net.Controllers.Where(StorageNetwork.IsWorking).OrderBy(c => c.thingIDNumber).FirstOrDefault();
         Racks = net.Racks.Where(StorageNetwork.IsWorking).ToArray();
         Terminals = net.Terminals.Where(StorageNetwork.IsWorking).ToArray();
+        Machines = net.Machines.Where(StorageNetwork.IsWorking).ToArray();
+        Processors = net.Processors.Where(StorageNetwork.IsWorking).ToArray();
         HasLink = net.Links.Any(StorageNetwork.IsWorking);
     }
 }
@@ -32,11 +38,13 @@ public class DataNet
     public readonly List<Building_NetworkTerminal> Terminals = new();
     public readonly List<Building_NetworkController> Controllers = new();
     public readonly List<Building_BenchLink> Links = new();
+    public readonly List<Building_Machine> Machines = new();
+    public readonly List<Building_CraftingProcessor> Processors = new();
 
     private WorkingDevices? now;
 
     /// <summary>The game asks hundreds of times per tick, so look only once in each.</summary>
-    public WorkingDevices Now => now is { } known && known.Tick == Find.TickManager.TicksGame ? known : now = new WorkingDevices(this);
+    public WorkingDevices Now => now is { UpToDate: true } known ? known : now = new WorkingDevices(this);
 
     /// <summary>Look again, even in the same tick.</summary>
     public void Forget() => now = null;
@@ -50,6 +58,8 @@ public class DataNet
             case Building_NetworkTerminal terminal: Terminals.Add(terminal); break;
             case Building_NetworkController controller: Controllers.Add(controller); break;
             case Building_BenchLink link: Links.Add(link); break;
+            case Building_Machine machine: Machines.Add(machine); break;
+            case Building_CraftingProcessor processor: Processors.Add(processor); break;
         }
     }
 }

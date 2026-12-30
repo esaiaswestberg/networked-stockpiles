@@ -120,4 +120,20 @@
   <NS_UseModuleDesc>Have a colonist install a quality module.\n\nWithout one, the machine works like a colonist with skill {0} and makes things up to {1} quality. With one, it has skill {2} and makes things up to {3} quality.\n\nTurn this off to take the module out.</NS_UseModuleDesc>
   <NS_NoModule>no quality module</NS_NoModule>
   <NS_MachineRaid>They seem to have noticed the automated machines in your colony.</NS_MachineRaid>
+
+  <NS_OrderCrafting>Order crafting</NS_OrderCrafting>
+  <NS_OrderCraftingDesc>Order an item from the automated machines. The processor works out which parts it needs, and has the machines make them too.</NS_OrderCraftingDesc>
+  <NS_Order>Order</NS_Order>
+  <NS_Orders>Orders</NS_Orders>
+  <NS_NoCraftOrders>No orders.</NS_NoCraftOrders>
+  <NS_CraftOrders>{0} orders. Now: {1} ({2} / {3})</NS_CraftOrders>
+  <NS_Missing>Missing: {0}</NS_Missing>
+  <NS_NoMachines>No automated machine on this network can make anything like that.</NS_NoMachines>
+  <NS_SelectProduct>Select an item to see what it takes to make it.</NS_SelectProduct>
+  <NS_AnyMaterial>Any material</NS_AnyMaterial>
+  <NS_PlanShortened>This is a big order, so only the first part is shown.</NS_PlanShortened>
+  <NS_PlanLoop>Could only be made from itself: {0}</NS_PlanLoop>
+  <NS_OrderDone>Order finished: {0}</NS_OrderDone>
+  <NS_AlertOrderStuck>Crafting order stuck</NS_AlertOrderStuck>
+  <NS_AlertOrderStuckDesc>These orders are waiting for items that the network doesn't have, and that no automated machine can make:\n\n{0}\n\nAdd the items to the network, or cancel the order at the crafting processor.</NS_AlertOrderStuckDesc>
 </LanguageData>

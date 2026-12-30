@@ -92,7 +92,13 @@ If the network has a powered terminal, its contents can be traded with visitors 
 
 **Quality** is capped by a module that a hauler installs in the machine. Without one, a machine works like a pawn with skill 6 and makes things up to normal quality. With one it has skill 14 and makes things up to good. Masterwork and legendary items always need a pawn.
 
-**Crafting planner:** a late crafting processor accepts an order for a final item, plans the sub-components and assigns work across machines. It must report missing ingredients and detect recipe loops.
+**Crafting planner:** the player orders a final item at a crafting processor (400 W). It works out every part that is needed, and gives the steps to the machines on its network.
+
+- The order window shows the steps and what is missing before anything is ordered. An order can wait for missing items, and an alert says so.
+- The plan is made anew from the current stock each time a machine asks for work. Nothing breaks if a colonist takes a part in the meantime.
+- Orders come before a machine's own bills. They respect reserves, and two orders don't count on the same items.
+- Recipes that go in circles are found and reported. A plan covers at most 500 rounds of a recipe at once, and larger orders are planned in parts.
+- Colonists' workbenches take no part in orders.
 
 ## 7. Delivery and multiple maps
 
@@ -228,7 +234,7 @@ Known shortcuts in the spike:
 
 ### Automated test
 
-`dev/run-spike.sh` plays nineteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), `wireless` (relays, spacer cells), `raids` (stolen cells, network faults), `machines` and `modules` (automated machines), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
+`dev/run-spike.sh` plays twenty scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), `wireless` (relays, spacer cells), `raids` (stolen cells, network faults), `machines` and `modules` (automated machines), `planner` (orders in several steps), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
 
 `speed` is separate because it takes longer: `SCENARIOS=speed SPIKE_TIMEOUT=500 dev/run-spike.sh`. It gives 12 busy colonists 1,000 stacks, first in a stockpile and then in racks, and lists which of our methods cost the most. Racks took about as long per tick as the stockpile (0.30 ms) when this was written. Two things made that possible: each network works out which devices are on only once per tick, and racks check a few items at a time for better storage instead of everything.
 
@@ -261,7 +267,7 @@ All final textures are generated from code as clean vector-style art in RimWorld
 
 **3. Automation (built, not yet played in a real colony).** The machine types, quality modules, maintenance and mechanoid interest.
 
-**4. Crafting planner.**
+**4. Crafting planner (built, not yet played in a real colony).**
 
 **5. Delivery.** Drones, then Biotech mechs.
 

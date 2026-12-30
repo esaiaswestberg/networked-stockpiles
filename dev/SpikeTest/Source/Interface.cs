@@ -160,6 +160,7 @@ public partial class SpikeTestComponent
             AddBill(machine, "CookMealSimple", 10); AddBill(machine, "CookMealFine", 5);
             lookedAt = machine;
         }
+        Build("NS_CraftingProcessor", o + new IntVec3(15, 0, -5));
         var i2 = 0;
         foreach (var name in new[] { "NS_CellBasic", "NS_CellAdvanced", "NS_CellStasis", "NS_CellSpacer", "NS_QualityModule" }) GenSpawn.Spawn(ThingMaker.MakeThing(D(name)), o + new IntVec3(10 + i2++, 0, -1), Map);
         Find.CameraDriver.SetRootPosAndSize((o + new IntVec3(7, 0, 2)).ToVector3Shifted(), 7f);
@@ -185,6 +186,22 @@ public partial class SpikeTestComponent
         if (lookFrames == 60) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "window.png"));
         if (lookFrames == 90) { Find.WindowStack.TryRemove(typeof(Dialog_Network)); Find.Selector.ClearSelection(); Find.Selector.Select(racks[0]); }
         if (lookFrames == 150) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "map.png"));
+        if (lookFrames == 105)
+        {
+            // The order window needs machines that work.
+            foreach (var p in DefDatabase<ResearchProjectDef>.AllDefsListForReading.Where(p => !p.IsFinished && p.techprintCount == 0)) Find.ResearchManager.FinishProject(p, false, null, false);
+            var maker = (Building_Machine)Build("NS_AutoFabricator", c + new IntVec3(6, 0, 7));
+            maker.InstallModule();
+            var orders = (Building_CraftingProcessor)Build("NS_CraftingProcessor", c + new IntVec3(8, 0, 7));
+            foreach (var b in new Building[] { maker, orders }) b.GetComp<CompPowerTrader>().PowerOn = true;
+            orders.Order(D("NS_CellAdvanced"), null, 3); orders.Order(D("Gun_Revolver"), null, 2).Made = 1;
+            var window = new Dialog_Orders(orders);
+            Find.WindowStack.Add(window);
+            window.Select(D("NS_CellBasic"));
+        }
+        if (lookFrames == 140) Check("a device powered while the game is paused", StorageNetwork.Machines(racks[0]).Count == 1, $"{StorageNetwork.Machines(racks[0]).Count} machine");
+        if (lookFrames == 150) { ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "orders.png")); }
+        if (lookFrames == 155) Find.WindowStack.TryRemove(typeof(Dialog_Orders));
         if (lookFrames == 160) SetUpGallery(c);
         if (lookFrames == 220) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "gallery.png"));
         if (lookFrames == 225) { Find.Selector.Select(lookedAt!); InspectPaneUtility.OpenTab(typeof(ITab_MachineBills)); }

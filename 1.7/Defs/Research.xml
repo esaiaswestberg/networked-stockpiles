@@ -136,4 +136,21 @@
     <researchViewX>3.00</researchViewX>
     <researchViewY>4.00</researchViewY>
   </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_CraftingPlanner</defName>
+    <label>crafting planner</label>
+    <description>Build crafting processors, which take an order for an item and have the automated machines make every part it needs.</description>
+    <techLevel>Spacer</techLevel>
+    <baseCost>7000</baseCost>
+    <prerequisites>
+      <li>NS_AutoFabrication</li>
+      <li>AdvancedFabrication</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+    <researchViewX>4.00</researchViewX>
+    <researchViewY>4.00</researchViewY>
+  </ResearchProjectDef>
 </Defs>
