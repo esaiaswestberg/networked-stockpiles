@@ -89,4 +89,51 @@
     <researchViewX>2.00</researchViewX>
     <researchViewY>0.50</researchViewY>
   </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_AutoRefining</defName>
+    <label>automated refining</label>
+    <description>Build refineries that smelt and cut stone without a pawn. They take what they need from the storage network.</description>
+    <baseCost>4000</baseCost>
+    <prerequisites>
+      <li>NS_LinkedWorkbenches</li>
+      <li>Smithing</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+    <researchViewX>2.00</researchViewX>
+    <researchViewY>3.50</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_AutoCooking</defName>
+    <label>automated kitchen</label>
+    <description>Build kitchens that cook meals from the storage network without a pawn.</description>
+    <baseCost>4000</baseCost>
+    <prerequisites>
+      <li>NS_AutoRefining</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+    <researchViewX>3.00</researchViewX>
+    <researchViewY>3.00</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_AutoFabrication</defName>
+    <label>automated fabrication</label>
+    <description>Build machines that craft, tailor and make drugs without a pawn, and quality modules that let machines do better work.</description>
+    <baseCost>6000</baseCost>
+    <prerequisites>
+      <li>NS_AutoRefining</li>
+      <li>Fabrication</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+    <researchViewX>3.00</researchViewX>
+    <researchViewY>4.00</researchViewY>
+  </ResearchProjectDef>
 </Defs>

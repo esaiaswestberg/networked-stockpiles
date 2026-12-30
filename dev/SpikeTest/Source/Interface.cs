@@ -124,13 +124,14 @@ public partial class SpikeTestComponent
 
     // "look": opens the window in a visible copy of the game and saves pictures of it.
     private int lookFrames;
+    private Building_Machine? lookedAt;
 
     /// <summary>One of everything, from every side, joined by cable.</summary>
     private void SetUpGallery(IntVec3 c)
     {
         Find.Selector.ClearSelection();
         var o = c + new IntVec3(-8, 0, 9);
-        foreach (var cell in new CellRect(o.x - 1, o.z - 2, 18, 9)) foreach (var t in cell.GetThingList(Map).Where(t => t is not Pawn).ToList()) t.Destroy();
+        foreach (var cell in new CellRect(o.x - 1, o.z - 6, 18, 13)) foreach (var t in cell.GetThingList(Map).Where(t => t is not Pawn).ToList()) t.Destroy();
         for (var i = 0; i < 3; i++)
         {
             var x = 0;
@@ -149,8 +150,18 @@ public partial class SpikeTestComponent
         for (var x = 10; x <= 11; x++) Build("NS_DataCable", o + new IntVec3(x, 0, 4));
         for (var x = 0; x < 3; x++) GenConstruct.PlaceBlueprintForBuild(D("NS_DataCable"), o + new IntVec3(12 + x, 0, 5), Map, Rot4.North, Faction.OfPlayer, null);
         GenConstruct.PlaceBlueprintForBuild(D("NS_StorageRack"), o + new IntVec3(15, 0, 0), Map, Rot4.South, Faction.OfPlayer, D("NS_StorageRack").MadeFromStuff ? Steel : null);
+        Build("NS_WirelessRelay", o + new IntVec3(12, 0, 0));
+        var i3 = 0;
+        foreach (var name in new[] { "NS_AutoRefinery", "NS_AutoKitchen", "NS_AutoFabricator", "NS_AutoTailor", "NS_AutoDrugLab" })
+        {
+            var machine = (Building_Machine)Build(name, o + new IntVec3(i3++ * 3, 0, -5));
+            if (name != "NS_AutoKitchen") continue;
+            foreach (var p in DefDatabase<ResearchProjectDef>.AllDefsListForReading.Where(p => !p.IsFinished && p.techprintCount == 0)) Find.ResearchManager.FinishProject(p, false, null, false);
+            AddBill(machine, "CookMealSimple", 10); AddBill(machine, "CookMealFine", 5);
+            lookedAt = machine;
+        }
         var i2 = 0;
-        foreach (var name in new[] { "NS_CellBasic", "NS_CellAdvanced", "NS_CellStasis" }) GenSpawn.Spawn(ThingMaker.MakeThing(D(name)), o + new IntVec3(10 + i2++, 0, -1), Map);
+        foreach (var name in new[] { "NS_CellBasic", "NS_CellAdvanced", "NS_CellStasis", "NS_CellSpacer", "NS_QualityModule" }) GenSpawn.Spawn(ThingMaker.MakeThing(D(name)), o + new IntVec3(10 + i2++, 0, -1), Map);
         Find.CameraDriver.SetRootPosAndSize((o + new IntVec3(7, 0, 2)).ToVector3Shifted(), 7f);
     }
 
@@ -176,9 +187,11 @@ public partial class SpikeTestComponent
         if (lookFrames == 150) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "map.png"));
         if (lookFrames == 160) SetUpGallery(c);
         if (lookFrames == 220) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "gallery.png"));
-        if (lookFrames == 230) Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<NetworkedStockpilesMod>()));
-        if (lookFrames == 290) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "settings.png"));
-        if (lookFrames < 330) return;
+        if (lookFrames == 225) { Find.Selector.Select(lookedAt!); InspectPaneUtility.OpenTab(typeof(ITab_MachineBills)); }
+        if (lookFrames == 260) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "machine.png"));
+        if (lookFrames == 270) Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<NetworkedStockpilesMod>()));
+        if (lookFrames == 330) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "settings.png"));
+        if (lookFrames < 370) return;
         Check("no errors in log", Errors == 0, $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}");
         Finish();
     }

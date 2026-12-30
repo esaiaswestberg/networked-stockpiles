@@ -104,5 +104,20 @@
   <NS_SettingTheftDesc>Raiders who turn to stealing can take a cell out of a rack and leave with everything in it.</NS_SettingTheftDesc>
   <NS_SettingIncidents>Network faults</NS_SettingIncidents>
   <NS_SettingIncidentsDesc>Now and then something goes wrong in a network that holds at least 20 stacks, until a colonist fixes it.</NS_SettingIncidentsDesc>
+  <NS_SettingMechanoids>Machines attract mechanoids</NS_SettingMechanoids>
+  <NS_SettingMechanoidsDesc>Colonies where at least 3 automated machines are at work are raided by mechanoids more often.</NS_SettingMechanoidsDesc>
   <NS_SettingReset>Reset to normal</NS_SettingReset>
+
+  <NS_MachineLimits>Skill {0}, quality up to {1}</NS_MachineLimits>
+  <NS_MachineOff>Not working.</NS_MachineOff>
+  <NS_MachineIdle>No work to do.</NS_MachineIdle>
+  <NS_MachineMaking>{0} ({1})</NS_MachineMaking>
+  <NS_MachineFull>Waiting for room in the network: {0}</NS_MachineFull>
+  <NS_MachineNeedsModule>Needs a quality module: {0}</NS_MachineNeedsModule>
+  <NS_MachineTooHard>Too difficult for a machine: {0}</NS_MachineTooHard>
+  <NS_MachineNoIngredients>Not enough ingredients in the network: {0}</NS_MachineNoIngredients>
+  <NS_UseModule>Use quality module</NS_UseModule>
+  <NS_UseModuleDesc>Have a colonist install a quality module.\n\nWithout one, the machine works like a colonist with skill {0} and makes things up to {1} quality. With one, it has skill {2} and makes things up to {3} quality.\n\nTurn this off to take the module out.</NS_UseModuleDesc>
+  <NS_NoModule>no quality module</NS_NoModule>
+  <NS_MachineRaid>They seem to have noticed the automated machines in your colony.</NS_MachineRaid>
 </LanguageData>

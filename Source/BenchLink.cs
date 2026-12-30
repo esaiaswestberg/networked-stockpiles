@@ -20,7 +20,7 @@ public class Building_BenchLink : NetworkBuilding
 
     public IEnumerable<Building> Benches =>
         GenAdj.CellsAdjacentCardinal(this).Where(c => c.InBounds(Map)).SelectMany(c => c.GetThingList(Map))
-            .OfType<Building>().Where(b => b is IBillGiver).Distinct();
+            .OfType<Building>().Where(b => b is IBillGiver and not NetworkBuilding).Distinct();
 
     /// <summary>The working link that gives this bench access to the rack, if there is one.</summary>
     public static Building_BenchLink? Between(Thing? bench, Building_StorageRack rack) =>

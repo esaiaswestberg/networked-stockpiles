@@ -12,7 +12,7 @@ public class NetworkSettings : ModSettings
     public float Capacity = 1f, Power = 1f, Heat = 1f;
     /// <summary>How much of a destroyed rack's contents survives.</summary>
     public float Survival = 0.5f;
-    public bool Overheating = true, Fire = true, Emp = true, SolarFlares = true, Theft = true, Incidents = true;
+    public bool Overheating = true, Fire = true, Emp = true, SolarFlares = true, Theft = true, Incidents = true, Mechanoids = true;
 
     public override void ExposeData()
     {
@@ -26,6 +26,7 @@ public class NetworkSettings : ModSettings
         Scribe_Values.Look(ref SolarFlares, "solarFlares", true);
         Scribe_Values.Look(ref Theft, "theft", true);
         Scribe_Values.Look(ref Incidents, "incidents", true);
+        Scribe_Values.Look(ref Mechanoids, "mechanoids", true);
     }
 
     public void Reset()
@@ -33,7 +34,7 @@ public class NetworkSettings : ModSettings
         var normal = new NetworkSettings();
         (Capacity, Power, Heat, Survival) = (normal.Capacity, normal.Power, normal.Heat, normal.Survival);
         (Overheating, Fire, Emp, SolarFlares) = (normal.Overheating, normal.Fire, normal.Emp, normal.SolarFlares);
-        (Theft, Incidents) = (normal.Theft, normal.Incidents);
+        (Theft, Incidents, Mechanoids) = (normal.Theft, normal.Incidents, normal.Mechanoids);
     }
 
     /// <summary>Makes everything already built follow the new values.</summary>
@@ -60,6 +61,7 @@ public class NetworkSettings : ModSettings
         Toggle(list, "NS_SettingSolarFlares", ref SolarFlares);
         Toggle(list, "NS_SettingTheft", ref Theft);
         Toggle(list, "NS_SettingIncidents", ref Incidents);
+        Toggle(list, "NS_SettingMechanoids", ref Mechanoids);
         list.GapLine();
         if (list.ButtonText("NS_SettingReset".Translate(), null, 0.4f)) Reset();
         list.End();
@@ -80,6 +82,7 @@ public static class NetworkPowerPatch
     {
         if (__instance.parent is not NetworkBuilding device) return;
         if (device is Building_StorageRack rack) __instance.PowerOutput -= rack.Cells.Sum(c => c.Props.watts);
+        if (device is Building_Machine machine) __instance.PowerOutput *= machine.PowerShare;
         __instance.PowerOutput *= NetworkedStockpilesMod.Settings.Power;
     }
 }

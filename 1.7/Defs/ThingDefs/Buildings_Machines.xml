@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="NS_MachineBase" ParentName="BuildingBase" Abstract="True">
+    <thingClass>NetworkedStockpiles.Building_Machine</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <size>(2,2)</size>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <WorkToBuild>8000</WorkToBuild>
+      <Mass>80</Mass>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <designationCategory>NS_Network</designationCategory>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <inspectorTabs>
+      <li>NetworkedStockpiles.ITab_MachineBills</li>
+    </inspectorTabs>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Breakdownable" />
+      <li Class="CompProperties_Stunnable">
+        <affectedDamageDefs>
+          <li>EMP</li>
+        </affectedDamageDefs>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_MachineBase">
+    <defName>NS_AutoRefinery</defName>
+    <label>auto-refinery</label>
+    <description>Smelts items and cuts stone blocks without a pawn. Ingredients come from the storage network, and the products go back there. Uses a tenth of its power when it has nothing to do. It wears out with use, and then needs a colonist and a new component.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_AutoRefinery</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <costList>
+      <Steel>250</Steel>
+      <Plasteel>25</Plasteel>
+      <ComponentIndustrial>8</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>NS_AutoRefining</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>1200</basePowerConsumption>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.MachineProperties">
+        <speed>1.0</speed>
+        <benches>
+          <li>ElectricSmelter</li>
+          <li>TableStonecutter</li>
+        </benches>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_MachineBase">
+    <defName>NS_AutoKitchen</defName>
+    <label>auto-kitchen</label>
+    <description>Cooks meals without a pawn. Ingredients come from the storage network, and the products go back there. Uses a tenth of its power when it has nothing to do. It wears out with use, and then needs a colonist and a new component.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_AutoKitchen</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <costList>
+      <Steel>200</Steel>
+      <Plasteel>25</Plasteel>
+      <ComponentIndustrial>8</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>NS_AutoCooking</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>700</basePowerConsumption>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.MachineProperties">
+        <speed>1.0</speed>
+        <benches>
+          <li>ElectricStove</li>
+        </benches>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_MachineBase">
+    <defName>NS_AutoFabricator</defName>
+    <label>auto-fabricator</label>
+    <description>Makes weapons, armor, components and other machined goods without a pawn. Ingredients come from the storage network, and the products go back there. Uses a tenth of its power when it has nothing to do. It wears out with use, and then needs a colonist and a new component.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_AutoFabricator</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <costList>
+      <Steel>250</Steel>
+      <Plasteel>75</Plasteel>
+      <ComponentIndustrial>10</ComponentIndustrial>
+      <ComponentSpacer>2</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>NS_AutoFabrication</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>1500</basePowerConsumption>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.MachineProperties">
+        <speed>1.0</speed>
+        <benches>
+          <li>ElectricSmithy</li>
+          <li>TableMachining</li>
+          <li>FabricationBench</li>
+        </benches>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_MachineBase">
+    <defName>NS_AutoTailor</defName>
+    <label>auto-tailor</label>
+    <description>Makes clothes without a pawn. Ingredients come from the storage network, and the products go back there. Uses a tenth of its power when it has nothing to do. It wears out with use, and then needs a colonist and a new component.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_AutoTailor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <costList>
+      <Steel>200</Steel>
+      <Plasteel>25</Plasteel>
+      <ComponentIndustrial>8</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>NS_AutoFabrication</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>700</basePowerConsumption>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.MachineProperties">
+        <speed>1.0</speed>
+        <benches>
+          <li>ElectricTailoringBench</li>
+        </benches>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="NS_MachineBase">
+    <defName>NS_AutoDrugLab</defName>
+    <label>auto-lab</label>
+    <description>Makes drugs and medicine without a pawn. Ingredients come from the storage network, and the products go back there. Uses a tenth of its power when it has nothing to do. It wears out with use, and then needs a colonist and a new component.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_AutoDrugLab</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <costList>
+      <Steel>200</Steel>
+      <Plasteel>25</Plasteel>
+      <ComponentIndustrial>8</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>NS_AutoFabrication</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>700</basePowerConsumption>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="NetworkedStockpiles.MachineProperties">
+        <speed>1.0</speed>
+        <benches>
+          <li>DrugLab</li>
+        </benches>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>NS_QualityModule</defName>
+    <label>quality module</label>
+    <description>Lets an automated machine do more difficult work, and make things of better quality.</description>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_QualityModule</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
+    <soundInteract>Metal_Drop</soundInteract>
+    <soundDrop>Standard_Drop</soundDrop>
+    <stackLimit>5</stackLimit>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <statBases>
+      <MaxHitPoints>70</MaxHitPoints>
+      <WorkToMake>8000</WorkToMake>
+      <Mass>1</Mass>
+      <Flammability>0.4</Flammability>
+      <DeteriorationRate>1.0</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+    <costList>
+      <Plasteel>20</Plasteel>
+      <Gold>10</Gold>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <researchPrerequisite>NS_AutoFabrication</researchPrerequisite>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+  </ThingDef>
+</Defs>

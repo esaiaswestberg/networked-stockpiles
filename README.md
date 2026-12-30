@@ -12,11 +12,11 @@ A RimWorld 1.7 mod that replaces sprawling stockpiles with compact, searchable, 
 - **Stasis cells:** food inside doesn't rot while the rack has power.
 - **Trading:** caravans, visitors and trade ships can buy from the network and be paid from it.
 - **Wireless relays:** join networks without cable.
-- **Weaknesses:** it needs power and produces heat. Overheated devices can catch fire, and EMP and solar flares shut it down. Raiders steal full storage cells, and now and then something breaks and needs fixing. All of this can be adjusted in the mod settings.
+- **Automated machines:** a refinery, kitchen, fabricator, tailor and drug lab that run normal bills without a pawn. Quality modules let them do better work.
+- **Weaknesses:** it needs power and produces heat. Overheated devices can catch fire, and EMP and solar flares shut it down. Raiders steal full storage cells, and now and then something breaks and needs fixing. A colony full of machines draws mechanoids. All of this can be adjusted in the mod settings.
 
 ## Planned
 
-- **Automated machines:** late-game kitchens, smelters, fabricators and more that run bills without a pawn.
 - **Crafting planner:** order a final item and the network works out the sub-components.
 - **Delivery drones:** carry items to and from the network, with hauler mechs if you have Biotech.
 - **Quantum link:** join networks on different maps.

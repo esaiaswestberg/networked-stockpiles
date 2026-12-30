@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -514,6 +515,14 @@ public partial class SpikeTestComponent : GameComponent
                 Next(); stage = 6; loadedNow = false;
                 ((Building_WirelessRelay)Build("NS_WirelessRelay", Map.Center + new IntVec3(9, 0, 9))).Channel = 3;
                 terminals[1].StartFault(NetworkFault.Runaway);
+                var kitchen = (Building_Machine)Build("NS_AutoKitchen", Map.Center + new IntVec3(12, 0, 9));
+                kitchen.InstallModule();
+                AddBill(kitchen, "CookMealSimple", 7);
+                AccessTools.Field(typeof(Building_Machine), "recipe").SetValue(kitchen, kitchen.BillStack[0].recipe);
+                AccessTools.Field(typeof(Building_Machine), "bill").SetValue(kitchen, kitchen.BillStack[0]);
+                AccessTools.Field(typeof(Building_Machine), "workLeft").SetValue(kitchen, 123f);
+                var inside = ThingMaker.MakeThing(Rice); inside.stackCount = 10;
+                kitchen.GetDirectlyHeldThings().TryAdd(inside);
                 GameDataSaveLoader.SaveGame(SaveName);
                 GameDataSaveLoader.LoadGame(SaveName);
                 break;
@@ -530,6 +539,11 @@ public partial class SpikeTestComponent : GameComponent
                 Check("faults and channels after loading", terminals[1].Fault == NetworkFault.Runaway && relay.Channel == 3 && Map.GetComponent<DataGrid>().Faulty.Single() == terminals[1],
                     $"fault {terminals[1].Fault}, channel {relay.Channel}");
                 foreach (var d in Map.GetComponent<DataGrid>().Faulty.ToList()) d.EndFault();
+                var machine = Map.listerBuildings.AllBuildingsColonistOfClass<Building_Machine>().Single();
+                Check("a machine after loading", machine.HasModule && machine.IsMaking && machine.BillStack.Count == 1 && ((Bill_Production)machine.BillStack[0]).targetCount == 7
+                    && AccessTools.Field(typeof(Building_Machine), "bill").GetValue(machine) == machine.BillStack[0] && machine.GetDirectlyHeldThings().Single().stackCount == 10
+                    && (float)AccessTools.Field(typeof(Building_Machine), "workLeft").GetValue(machine) == 123f, machine.GetInspectString().Replace("\n", " | "));
+                machine.Destroy();
                 Check("network settings after loading", records.Reserves.GetValueOrDefault(ThingDefOf.Gold) == 5 && records.Warnings.GetValueOrDefault(ThingDefOf.Gold) == 6
                     && records.History.TryGetValue(Rice, out var rice) && rice.TakeLast(2).SequenceEqual([12, 34])
                     && terminals[0].Orders.SingleOrDefault() is { Count: 8 } order && order.Def == ThingDefOf.Uranium && jade != null && !terminals[0].Accepts(jade),

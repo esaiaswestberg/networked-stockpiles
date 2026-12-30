@@ -54,4 +54,43 @@
       <li>Manipulation</li>
     </requiredCapacities>
   </WorkGiverDef>
+
+  <JobDef>
+    <defName>NS_InstallModule</defName>
+    <driverClass>NetworkedStockpiles.JobDriver_InstallModule</driverClass>
+    <reportString>installing TargetA in TargetB.</reportString>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>NS_InstallModules</defName>
+    <label>install quality modules</label>
+    <giverClass>NetworkedStockpiles.WorkGiver_InstallModule</giverClass>
+    <workType>Hauling</workType>
+    <verb>install a quality module in</verb>
+    <gerund>installing a quality module in</gerund>
+    <priorityInType>89</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <!-- Only tells the game which work the bills of a machine belong to. Pawns never do them. -->
+  <WorkGiverDef>
+    <defName>NS_MachineBills</defName>
+    <label>automated machines</label>
+    <giverClass>NetworkedStockpiles.WorkGiver_MachineBills</giverClass>
+    <workType>Crafting</workType>
+    <verb>work at</verb>
+    <gerund>working at</gerund>
+    <priorityInType>1</priorityInType>
+    <fixedBillGiverDefs>
+      <li>NS_AutoRefinery</li>
+      <li>NS_AutoKitchen</li>
+      <li>NS_AutoFabricator</li>
+      <li>NS_AutoTailor</li>
+      <li>NS_AutoDrugLab</li>
+    </fixedBillGiverDefs>
+  </WorkGiverDef>
 </Defs>

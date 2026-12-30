@@ -260,6 +260,75 @@ def relay():
     return c
 
 
+def machine(kind):
+    """An automated machine: the same body for all, with a window that shows what it makes."""
+    accent = {"Refinery": ORANGE, "Kitchen": (240, 200, 110), "Fabricator": CYAN, "Tailor": (214, 130, 190), "DrugLab": GREEN}[kind]
+    c = Canvas(512)
+    cabinet(c, 40, 44, 472, 478, 300)
+    c.rect(66, 68, 446, 318, (PANEL, SLOT), 14, 6)
+    c.glow(256, 193, 210, accent, 0.35)
+    if kind == "Refinery":
+        c.poly([(150, 96), (362, 96), (334, 214), (178, 214)], (STEEL_LIGHT, STEEL_DARK), 6)
+        c.rect(166, 100, 346, 120, ((255, 226, 130), (246, 140, 50)), 6, 4)
+        c.rect(244, 214, 268, 262, ((255, 206, 100), (240, 110, 40)), 3)
+        c.rect(176, 256, 336, 296, ((120, 124, 130), (80, 84, 92)), 6, 5)
+        c.rect(196, 262, 316, 278, (246, 140, 50), 4, 3)
+    elif kind == "Kitchen":
+        c.circle(256, 196, 96, (STEEL_LIGHT, STEEL), 6)
+        c.circle(256, 196, 74, ((206, 120, 62), (160, 78, 40)), 5)
+        for x, y, r, color in ((230, 176, 17, (240, 200, 110)), (282, 184, 15, (150, 190, 90)), (250, 222, 16, (226, 90, 66)), (290, 220, 11, (240, 200, 110))):
+            c.circle(x, y, r, color, 4)
+        c.rect(344, 184, 430, 208, (STEEL_DARK, SLOT), 8, 5)
+    elif kind == "Fabricator":
+        c.rect(96, 262, 416, 292, ((98, 103, 111), (74, 79, 87)), 6, 5)
+        c.poly([(112, 262), (152, 262), (176, 146), (146, 140)], (STEEL_LIGHT, STEEL), 6)
+        c.poly([(150, 132), (166, 160), (276, 128), (268, 100)], (STEEL_LIGHT, STEEL), 6)
+        c.circle(160, 146, 21, GOLD, 5)
+        c.circle(272, 114, 16, GOLD, 5)
+        c.poly([(260, 126), (284, 126), (276, 188), (268, 188)], (STEEL, STEEL_DARK), 4)
+        c.rect(222, 222, 322, 262, (STEEL_LIGHT, STEEL_DARK), 5, 5)
+        c.circle(272, 204, 15, CYAN)
+        c.glow(272, 208, 70, CYAN, 0.7)
+    elif kind == "Tailor":
+        for x, color in ((112, (190, 78, 88)), (190, (80, 130, 190))):
+            c.rect(x, 126, x + 54, 262, (color, tuple(v * 0.65 for v in color)), 6, 5)
+            for y in range(142, 256, 16):
+                c.rect(x + 6, y, x + 48, y + 3, INK, alpha=0.35)
+            for y in (106, 256):
+                c.rect(x - 8, y, x + 62, y + 24, ((196, 150, 96), (140, 98, 58)), 6, 5)
+        c.poly([(290, 122), (326, 100), (376, 100), (412, 122), (398, 164), (380, 156), (380, 286), (322, 286), (322, 156), (304, 164)], ((226, 160, 206), (160, 90, 142)), 6)
+    else:
+        c.poly([(196, 98), (244, 98), (244, 168), (300, 280), (140, 280), (196, 168)], (206, 226, 230), 6, alpha=0.9)
+        c.poly([(186, 204), (254, 204), (288, 272), (152, 272)], ((150, 240, 150), (70, 170, 90)))
+        for x, y, r in ((200, 238, 9), (232, 252, 7), (222, 222, 6)):
+            c.circle(x, y, r, (226, 255, 226))
+        c.rect(188, 88, 252, 106, STEEL_LIGHT, 5, 4)
+        for x in (326, 374):
+            c.rect(x, 130, x + 30, 280, (206, 226, 230), 14, 5)
+            c.rect(x + 7, 200, x + 23, 272, (240, 170, 80) if x == 326 else (130, 180, 240), 8)
+    c.rect(66, 362, 232, 452, SLOT, 8, 4)
+    for i in range(3):
+        c.rect(78, 374 + i * 24, 220, 392 + i * 24, ((96, 102, 110), (72, 77, 85)), 4, 3)
+        c.circle(92, 383 + i * 24, 4, GREEN if i else accent)
+    c.rect(256, 366, 446, 398, accent, 6, 4)
+    vents(c, 262, 414, 440, 3, 14)
+    return c
+
+
+def quality_module():
+    c = Canvas(128)
+    for i in range(4):
+        for x0, x1 in ((8, 26), (102, 120)):
+            c.rect(x0, 32 + i * 18, x1, 41 + i * 18, GOLD, 2, 2)
+    c.rect(22, 20, 106, 110, ((70, 100, 84), (38, 60, 50)), 8, 4)
+    points = []
+    for i in range(10):
+        r, a = (30 if i % 2 == 0 else 13), -math.pi / 2 + i * math.pi / 5
+        points.append((64 + math.cos(a) * r, 66 + math.sin(a) * r))
+    c.poly(points, ((255, 224, 130), GOLD), 3)
+    return c
+
+
 def cable(blueprint):
     """All 16 ways to connect. The number counts north 1, east 2, south 4, west 8, from the bottom left tile."""
     c = Canvas(256)
@@ -346,6 +415,9 @@ def main():
     sprites["NS_CellStasis"] = cell(((214, 226, 234), (128, 148, 164)), ICE, 1)
     sprites["NS_CellSpacer"] = cell(((62, 58, 74), (30, 28, 40)), (196, 130, 255), 6)
     sprites["NS_Relay"] = relay()
+    for kind in ("Refinery", "Kitchen", "Fabricator", "Tailor", "DrugLab"):
+        sprites[f"NS_Auto{kind}"] = machine(kind)
+    sprites["NS_QualityModule"] = quality_module()
     sprites["NS_DataCable_Atlas"] = cable(False)
     sprites["NS_DataCable_Blueprint_Atlas"] = cable(True)
     sprites["NS_DataCable_MenuIcon"] = cable_icon()
@@ -364,11 +436,11 @@ def main():
     category.save("About/ModIcon.png")
 
     if len(sys.argv) > 1:
-        sheet = Canvas(1280, 1130)
-        sheet.rect(0, 0, 1280, 1130, (122, 112, 92))
+        sheet = Canvas(1280, 1300)
+        sheet.rect(0, 0, 1280, 1300, (122, 112, 92))
         for i, c in enumerate(list(sprites.values()) + list(icons.values())):
             sheet.paste(c, i % 7 * 182, i // 7 * 182, 176 / max(c.w, 176))
-        sheet.paste(picture, 0, 740)
+        sheet.paste(picture, 0, 920)
         sheet.save(os.path.abspath(sys.argv[1]))
 
 

@@ -76,14 +76,21 @@ If the network has a powered terminal, its contents can be traded with visitors 
 
 **Automated machines:**
 
-- auto-kitchen
-- auto-smelter and stonecutter
-- auto-fabricator
-- auto-tailor and drug lab
+| Machine | Recipes from | Power |
+|---|---|---|
+| Auto-refinery | electric smelter, stonecutter's table | 1200 W |
+| Auto-kitchen | electric stove | 700 W |
+| Auto-fabricator | electric smithy, machining table, fabrication bench | 1500 W |
+| Auto-tailor | electric tailoring bench | 700 W |
+| Auto-lab | drug lab | 700 W |
 
-They use normal bills with "keep X in stock" targets that count the whole network. They have high power draw, produce heat, and need components and pawn repairs.
+- They read their recipes from those benches, so recipes that other mods add work too. Butchering, shredding mechanoids and recipes for mechanitors still need a pawn.
+- They use normal bills, and "do until you have X" counts the whole network. Reserves are respected, and food that spoils first is used first.
+- They work at the speed of an average colonist, day and night, and use a tenth of their power when they have nothing to do. Food from a machine never causes food poisoning.
+- If the racks are full, the machine keeps its product and waits. A cancelled bill gives the ingredients back.
+- Every 15 days of work, on average, a machine breaks down and needs a component and a pawn.
 
-**Quality** is capped by a module installed in the machine. Proposed: basic up to normal, advanced up to good. Masterwork and legendary items always need a pawn.
+**Quality** is capped by a module that a hauler installs in the machine. Without one, a machine works like a pawn with skill 6 and makes things up to normal quality. With one it has skill 14 and makes things up to good. Masterwork and legendary items always need a pawn.
 
 **Crafting planner:** a late crafting processor accepts an order for a final item, plans the sub-components and assigns work across machines. It must report missing ingredients and detect recipe loops.
 
@@ -101,7 +108,7 @@ They use normal bills with "keep X in stock" targets that count the whole networ
 | EMP | Devices that are hit are disabled for a time |
 | Raiders | Raiders who turn to stealing take the most valuable cell from a rack, with everything in it. If they are stopped, they drop it. Walls keep them out |
 | Network faults | Only in networks with at least 20 stacks. **Data corruption** locks one rack, **a hacker** locks the controller unless there is a spare, and **a runaway terminal** keeps dropping items on the floor. A colonist who does construction work fixes the device, or it passes after two days |
-| Mechanoid interest | Heavy automation raises the chance of mechanoid attention |
+| Mechanoid interest | Once three machines have worked in the last five days, mechanoid raids can come because of them. More machines make that likelier. The game's own limits still apply, such as no mechanoids before day 45 |
 
 Each threat has its own toggle in mod settings.
 
@@ -221,7 +228,7 @@ Known shortcuts in the spike:
 
 ### Automated test
 
-`dev/run-spike.sh` plays seventeen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), `wireless` (relays, spacer cells), `raids` (stolen cells, network faults), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
+`dev/run-spike.sh` plays nineteen scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), `wireless` (relays, spacer cells), `raids` (stolen cells, network faults), `machines` and `modules` (automated machines), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
 
 `speed` is separate because it takes longer: `SCENARIOS=speed SPIKE_TIMEOUT=500 dev/run-spike.sh`. It gives 12 busy colonists 1,000 stacks, first in a stockpile and then in racks, and lists which of our methods cost the most. Racks took about as long per tick as the stockpile (0.30 ms) when this was written. Two things made that possible: each network works out which devices are on only once per tick, and racks check a few items at a time for better storage instead of everything.
 
@@ -252,7 +259,7 @@ All final textures are generated from code as clean vector-style art in RimWorld
 
 **2. Wireless and threats (built, not yet played in a real colony).** Relays, spacer cells, raider behaviour and network incidents.
 
-**3. Automation.** The four machine types, quality modules, maintenance and mechanoid interest.
+**3. Automation (built, not yet played in a real colony).** The machine types, quality modules, maintenance and mechanoid interest.
 
 **4. Crafting planner.**
 
