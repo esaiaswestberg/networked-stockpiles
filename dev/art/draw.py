@@ -330,6 +330,28 @@ def processor():
     return c
 
 
+def quantum():
+    purple, dark = (196, 130, 255), (92, 58, 134)
+    c = Canvas(256)
+    c.rect(20, 24, 236, 238, (STEEL_LIGHT, STEEL_DARK), 16, 6)
+    c.rect(34, 192, 222, 224, ((98, 103, 111), (74, 79, 87)), 5, 3)
+    c.circle(128, 110, 74, ((58, 54, 70), (32, 29, 42)), 5)
+    c.circle(128, 110, 60, dark)
+    c.circle(128, 110, 52, (24, 20, 34))
+    for i in range(3):  # arms of a spiral
+        for k in range(22):
+            a, r = i * 2 * math.pi / 3 + k * 0.13, 8 + k * 1.9
+            c.circle(128 + math.cos(a) * r, 110 + math.sin(a) * r, 5 - k * 0.14, purple, alpha=1 - k * 0.03)
+    c.circle(128, 110, 11, (240, 226, 255), 2)
+    c.glow(128, 110, 70, purple, 0.45)
+    for a in range(4):
+        x, y = 128 + math.cos(math.pi / 4 + a * math.pi / 2) * 82, 110 + math.sin(math.pi / 4 + a * math.pi / 2) * 82
+        c.circle(x, y, 8, GOLD, 3)
+    for i in range(5):
+        c.circle(54 + i * 20, 208, 5, purple if i < 4 else GREEN, 2)
+    return c
+
+
 def drone():
     c = Canvas(128)
     for dx in (-1, 1):
@@ -464,6 +486,7 @@ def main():
     sprites["NS_QualityModule"] = quality_module()
     sprites["NS_CraftingProcessor"] = processor()
     sprites["NS_DroneDock"] = dock()
+    sprites["NS_QuantumLink"] = quantum()
     sprites["NS_DeliveryDrone"] = drone()
     sprites["NS_DataCable_Atlas"] = cable(False)
     sprites["NS_DataCable_Blueprint_Atlas"] = cable(True)

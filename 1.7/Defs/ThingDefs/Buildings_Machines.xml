@@ -258,6 +258,58 @@
   </ThingDef>
 
   <ThingDef ParentName="BuildingBase">
+    <defName>NS_QuantumLink</defName>
+    <label>quantum link</label>
+    <description>Works together with a quantum link on another map. It brings items from the storage network there to the one here, one stack at a time.</description>
+    <thingClass>NetworkedStockpiles.Building_QuantumLink</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <graphicData>
+      <texPath>Things/NetworkedStockpiles/NS_QuantumLink</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <size>(2,2)</size>
+    <costList>
+      <Steel>200</Steel>
+      <Plasteel>150</Plasteel>
+      <Gold>50</Gold>
+            <ComponentSpacer>8</ComponentSpacer>
+    </costList>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>5000</WorkToBuild>
+      <Mass>30</Mass>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <designationCategory>NS_Network</designationCategory>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <researchPrerequisites>
+      <li>NS_QuantumLinks</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>NetworkedStockpiles.PlaceWorker_ShowNetworks</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>1500</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Stunnable">
+        <affectedDamageDefs>
+          <li>EMP</li>
+        </affectedDamageDefs>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
     <defName>NS_DroneDock</defName>
     <label>drone dock</label>
     <description>Home and charger of two drones. They bring loose items to the storage network, and materials from it to construction sites. A drone carries up to 25 kg, and has to charge between flights. Lost drones are replaced from the network's stock.</description>

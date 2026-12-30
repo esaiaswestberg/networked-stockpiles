@@ -107,7 +107,9 @@ If the network has a powered terminal, its contents can be traded with visitors 
 - Drones respect reserves, forbidden items, items that colonists have claimed, and stockpiles with a higher priority. They leave what the player brought out.
 - An EMP stops a drone for a time. A destroyed drone drops its cargo, and the dock builds a new one from 40 steel and 2 components in the network. If the dock is lost, so are its drones.
 - With Biotech, a hauler mech does the same job under a mechanitor. This needs Biotech installed to test.
-- The quantum link is an expensive endgame pair of buildings that joins networks on different maps.
+- Quantum links (1500 W each) work in pairs on different maps. The player chooses the partner.
+- The game keeps jobs and reservations per map, so the two networks stay separate. Merged racks would let colonists claim items they can't reach. Instead, the link moves items, one stack a second.
+- Each side has two numbers per item: how many to keep here, and how many to bring once. A link never takes what the other side keeps for itself or holds in reserve.
 
 ## 8. Threats
 
@@ -237,7 +239,7 @@ Known shortcuts in the spike:
 
 ### Automated test
 
-`dev/run-spike.sh` plays twenty-one scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), `wireless` (relays, spacer cells), `raids` (stolen cells, network faults), `machines` and `modules` (automated machines), `planner` (orders in several steps), `drones` (the drone dock), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
+`dev/run-spike.sh` plays twenty-two scenarios, up to five at the same time, in separate headless copies of RimWorld with their own data folders: `storage`, `food`, `leisure` (drugs and joy), `feeding` (prisoners), `build` (construction, fuel, repairs, brewing, losing racks, solar flares), `rules` (filters, priorities, unusual items, slaves), `travel` (trade, concerts, pods, caravans), `supply` (mortars, reloading, biosculpter pods, gifts, carried items, clothes, half-made items), `cells` (controller, crafting and moving cells), `network` (cable, separate networks, stasis), `bench` (linked workbenches), `interface` (item browser, orders, reserves, alerts), `threats` (heat, fire, EMP, mod settings), `extras` (trade ships, dye, biosculpter ingredients), `wireless` (relays, spacer cells), `raids` (stolen cells, network faults), `machines` and `modules` (automated machines), `planner` (orders in several steps), `drones` (the drone dock), `quantum` (two maps), and a `control` with vanilla shelves to tell our bugs apart from normal game behaviour. `SCENARIOS` picks which to run. `food+mods` also loads the Workshop mods listed by package ID in `EXTRA_MODS`, and `food#2` is a repeat. `look` opens the interface and one of every building in a visible window and saves pictures of them.
 
 `speed` is separate because it takes longer: `SCENARIOS=speed SPIKE_TIMEOUT=500 dev/run-spike.sh`. It gives 12 busy colonists 1,000 stacks, first in a stockpile and then in racks, and lists which of our methods cost the most. Racks took about as long per tick as the stockpile (0.30 ms) when this was written. Two things made that possible: each network works out which devices are on only once per tick, and racks check a few items at a time for better storage instead of everything.
 
@@ -274,7 +276,7 @@ All final textures are generated from code as clean vector-style art in RimWorld
 
 **5. Delivery.** Drones (built, not yet played in a real colony), then Biotech mechs.
 
-**6. Quantum link.**
+**6. Quantum link (built, not yet played in a real colony).**
 
 Each milestone should be playable, and saves from the previous one should still load.
 

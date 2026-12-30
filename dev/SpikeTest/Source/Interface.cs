@@ -163,6 +163,7 @@ public partial class SpikeTestComponent
         }
         Build("NS_CraftingProcessor", o + new IntVec3(15, 0, -5));
         var dock = (Building_DroneDock)Build("NS_DroneDock", o + new IntVec3(15, 0, -8));
+        Build("NS_QuantumLink", o + new IntVec3(12, 0, -8));
         for (var i = 0; i < 2; i++)
         {
             AccessTools.Method(typeof(Building_DroneDock), "Launch").Invoke(dock, [dock.Docked[0]]);
@@ -202,7 +203,9 @@ public partial class SpikeTestComponent
             var maker = (Building_Machine)Build("NS_AutoFabricator", c + new IntVec3(6, 0, 7));
             maker.InstallModule();
             var orders = (Building_CraftingProcessor)Build("NS_CraftingProcessor", c + new IntVec3(8, 0, 7));
-            foreach (var b in new Building[] { maker, orders }) b.GetComp<CompPowerTrader>().PowerOn = true;
+            Build("VanometricPowerCell", c + new IntVec3(11, 0, 7));
+            var link = Build("NS_QuantumLink", c + new IntVec3(9, 0, 7));
+            foreach (var b in new Building[] { maker, orders, link }) b.GetComp<CompPowerTrader>().PowerOn = true;
             orders.Order(D("NS_CellAdvanced"), null, 3); orders.Order(D("Gun_Revolver"), null, 2).Made = 1;
             var window = new Dialog_Orders(orders);
             Find.WindowStack.Add(window);
@@ -210,7 +213,15 @@ public partial class SpikeTestComponent
         }
         if (lookFrames == 140) Check("a device powered while the game is paused", StorageNetwork.Machines(racks[0]).Count == 1, $"{StorageNetwork.Machines(racks[0]).Count} machine");
         if (lookFrames == 150) { ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "orders.png")); }
-        if (lookFrames == 155) Find.WindowStack.TryRemove(typeof(Dialog_Orders));
+        if (lookFrames == 152)
+        {
+            Find.WindowStack.TryRemove(typeof(Dialog_Orders));
+            var link = Map.listerBuildings.AllBuildingsColonistOfClass<Building_QuantumLink>().First();
+            link.Keep[Steel] = 200; link.Requests[Component] = 5;
+            Find.WindowStack.Add(new Dialog_QuantumLink(link));
+        }
+        if (lookFrames == 156) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "quantum.png"));
+        if (lookFrames == 159) Find.WindowStack.TryRemove(typeof(Dialog_QuantumLink));
         if (lookFrames == 160) SetUpGallery(c);
         if (lookFrames == 220) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "gallery.png"));
         if (lookFrames == 225) { Find.Selector.Select(lookedAt!); InspectPaneUtility.OpenTab(typeof(ITab_MachineBills)); }

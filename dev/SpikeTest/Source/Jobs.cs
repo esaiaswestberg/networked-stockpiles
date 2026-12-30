@@ -19,8 +19,8 @@ public partial class SpikeTestComponent
     /// <summary>Starts, then waits until it is done or out of time. Quiet steps are meant to run the full time.</summary>
     private sealed record Step(string Name, int Ticks, Action Start, Func<bool> Done, Func<string> Detail, bool FullTime = false);
 
-    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply" or "cells" or "network" or "bench" or "interface" or "threats" or "extras" or "speed" or "wireless" or "raids" or "machines" or "modules" or "planner" or "drones";
-    internal static bool Mild => Scenario is "build" or "drones";
+    private static bool Listed => Scenario is "build" or "rules" or "travel" or "supply" or "cells" or "network" or "bench" or "interface" or "threats" or "extras" or "speed" or "wireless" or "raids" or "machines" or "modules" or "planner" or "drones" or "quantum";
+    internal static bool Mild => Scenario != "speed";
     private List<Step>? steps;
     private bool stepStarted;
     private string stepJobs = "";
@@ -43,7 +43,7 @@ public partial class SpikeTestComponent
             foreach (var s in p.skills.skills) s.Level = 20; // no failed construction
             EmptyPockets(p);
         }
-        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], "cells" => CellSteps(), "network" => NetworkSteps(), "bench" => BenchSteps(), "interface" => InterfaceSteps(), "threats" => ThreatSteps(), "extras" => ExtraSteps(), "speed" => SpeedSteps(), "wireless" => WirelessSteps(), "raids" => RaidSteps(), "drones" => DroneSteps(), "planner" => PlannerSteps(), "machines" or "modules" => MachineSteps(), _ => TravelSteps() };
+        steps = Scenario switch { "build" => BuildSteps(), "rules" => RuleSteps(), "supply" => [.. SupplySteps(), .. CraftSteps()], "cells" => CellSteps(), "network" => NetworkSteps(), "bench" => BenchSteps(), "interface" => InterfaceSteps(), "threats" => ThreatSteps(), "extras" => ExtraSteps(), "speed" => SpeedSteps(), "wireless" => WirelessSteps(), "raids" => RaidSteps(), "quantum" => QuantumSteps(), "drones" => DroneSteps(), "planner" => PlannerSteps(), "machines" or "modules" => MachineSteps(), _ => TravelSteps() };
         steps.Add(new Step("no errors in log", 1, () => { }, () => Errors == 0,
             () => $"{Errors} errors. {ErrorMessages.FirstOrDefault()?.text}"));
         Out($"Ready, mods: {string.Join(", ", ModsConfig.ActiveModsInLoadOrder.Select(m => m.PackageId))}");

@@ -170,4 +170,22 @@
     <researchViewX>3.00</researchViewX>
     <researchViewY>2.00</researchViewY>
   </ResearchProjectDef>
+
+  <ResearchProjectDef ParentName="NS_ResearchBase">
+    <defName>NS_QuantumLinks</defName>
+    <label>quantum links</label>
+    <description>Build pairs of quantum links, which move items between storage networks on different maps.</description>
+    <techLevel>Spacer</techLevel>
+    <baseCost>10000</baseCost>
+    <prerequisites>
+      <li>NS_WirelessRelays</li>
+      <li>NS_SpacerCells</li>
+      <li>AdvancedFabrication</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+    <researchViewX>4.00</researchViewX>
+    <researchViewY>1.00</researchViewY>
+  </ResearchProjectDef>
 </Defs>

@@ -535,6 +535,8 @@ public partial class SpikeTestComponent : GameComponent
                 var load = ThingMaker.MakeThing(ThingDefOf.Uranium); load.stackCount = 3;
                 dock.Flying[0].Cargo.TryAdd(load);
                 dock.Collects = false;
+                var links = new[] { 0, 3 }.Select(x => (Building_QuantumLink)Build("NS_QuantumLink", Map.Center + new IntVec3(x, 0, -12))).ToArray();
+                links[0].ConnectTo(links[1]); links[0].Keep[ThingDefOf.Gold] = 9; links[1].Requests[ThingDefOf.Jade] = 4;
                 GameDataSaveLoader.SaveGame(SaveName);
                 GameDataSaveLoader.LoadGame(SaveName);
                 break;
@@ -561,6 +563,9 @@ public partial class SpikeTestComponent : GameComponent
                 var home = Map.listerBuildings.AllBuildingsColonistOfClass<Building_DroneDock>().Single();
                 Check("drones after loading", home.Docked.Count == 1 && home.Flying.Single() is { Target: { } to } flyer && to.def == ThingDefOf.Plasteel && flyer.Dock == home && flyer.Cargo.TotalStackCountOfDef(ThingDefOf.Uranium) == 3 && !home.Collects,
                     $"{home.Docked.Count} docked, {home.Flying.Count} flying");
+                var pair = Map.listerBuildings.AllBuildingsColonistOfClass<Building_QuantumLink>().ToList();
+                Check("quantum links after loading", pair.Count == 2 && pair[0].Partner == pair[1] && pair[1].Partner == pair[0] && pair.Sum(l => l.Keep.GetValueOrDefault(ThingDefOf.Gold)) == 9 && pair.Sum(l => l.Requests.GetValueOrDefault(ThingDefOf.Jade)) == 4, $"{pair.Count} links");
+                foreach (var l in pair) l.Destroy();
                 home.Flying[0].Cargo.ClearAndDestroyContents(); home.Destroy();
                 foreach (var t in Map.listerThings.ThingsOfDef(ThingDefOf.Plasteel).ToList()) t.Destroy();
                 machine.Destroy();

@@ -146,4 +146,21 @@
   <NS_DroneCarries>Carries: {0}</NS_DroneCarries>
   <NS_DroneReplacing>Building a new drone: {0} left</NS_DroneReplacing>
   <NS_DroneReplaceNeeds>A new drone needs 40 steel and 2 components from the network.</NS_DroneReplaceNeeds>
+
+  <NS_QuantumConnect>Connect link</NS_QuantumConnect>
+  <NS_QuantumConnectDesc>Choose the quantum link on another map that this one works with. Each link has one partner.</NS_QuantumConnectDesc>
+  <NS_QuantumTaken>(has a partner)</NS_QuantumTaken>
+  <NS_QuantumNoOther>There is no quantum link on another map</NS_QuantumNoOther>
+  <NS_QuantumDisconnect>Disconnect</NS_QuantumDisconnect>
+  <NS_QuantumItems>Items from the other side</NS_QuantumItems>
+  <NS_QuantumItemsDesc>Choose what the link brings here from the network on the other map.</NS_QuantumItemsDesc>
+  <NS_QuantumAlone>Not connected to another link.</NS_QuantumAlone>
+  <NS_QuantumWith>Connected to {0}</NS_QuantumWith>
+  <NS_QuantumOff>One of the two networks isn't working.</NS_QuantumOff>
+  <NS_QuantumHere>Here</NS_QuantumHere>
+  <NS_QuantumThere>There</NS_QuantumThere>
+  <NS_QuantumKeep>Keep here</NS_QuantumKeep>
+  <NS_QuantumKeepDesc>The link brings more whenever this network has fewer than this. It never takes what the other side keeps for itself.</NS_QuantumKeepDesc>
+  <NS_QuantumBring>Bring once</NS_QuantumBring>
+  <NS_QuantumBringDesc>How many are still to be brought here.</NS_QuantumBringDesc>
 </LanguageData>

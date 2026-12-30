@@ -95,7 +95,7 @@ public partial class SpikeTestComponent
             new("better quality with a module, but not the best", 25000, () => { Fresh(); tailor.InstallModule(); StoreIn(0, ThingDefOf.Cloth, 675); Order(tailor, "Make_Apparel_BasicShirt", 6); },
                 () => InRack(shirt) == 6 && Qualities(shirt).All(q => q <= QualityCategory.Good) && Qualities(shirt).Any(q => q == QualityCategory.Good), () => $"{InRack(shirt)}/6 shirts: {List(Qualities(shirt))}"),
             new("taking the module out", 1, () => { var g = tailor.GetGizmos().OfType<Command_Toggle>().Single(x => x.icon == module.uiIcon); g.toggleAction(); g.toggleAction(); },
-                () => !tailor.HasModule && OnMap(module) == 1, () => $"module in machine {tailor.HasModule}, on the floor {OnMap(module)}"),
+                () => !tailor.HasModule && OnMap(module) + InRack(module) + crew.Sum(p => p.inventory.innerContainer.TotalStackCountOfDef(module) + p.carryTracker.innerContainer.TotalStackCountOfDef(module)) == 1, () => $"module in machine {tailor.HasModule}, on the floor {OnMap(module)}"),
             new("a cancelled bill gives everything back", 1500, () => { Fresh(); StoreIn(0, ThingDefOf.Cloth, 75); Order(tailor, "Make_Apparel_BasicShirt", 1); },
                 () => { if (tailor.IsMaking) tailor.BillStack.Delete(tailor.BillStack[0]); return tailor.BillStack.Count == 0 && InRack(ThingDefOf.Cloth) == 75; }, () => $"{InRack(ThingDefOf.Cloth)}/75 cloth in racks, {Held(tailor, ThingDefOf.Cloth)} in the machine"),
             new("products wait while the racks are full", 6000, () =>

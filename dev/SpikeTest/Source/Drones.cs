@@ -94,6 +94,8 @@ public partial class SpikeTestComponent
                 Fresh(); Charge(); moved = false; watched = null; Drop(Steel, 30, far);
             }, () =>
             {
+                // A colonist may still have taken the steel first.
+                if (watched == null && Home() && InRack(Steel) > 0) { Fresh(); Drop(Steel, 30, far); return false; }
                 if (watched == null)
                 {
                     if (dock.Flying.FirstOrDefault(x => !x.Position.InHorDistOf(dock.Position, 5f)) is not { } x) return false;
