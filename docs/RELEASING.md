@@ -16,8 +16,9 @@ Always upload the `dist` copy. RimWorld uploads everything in the mod's folder, 
 
 1. Link or copy `dist/NetworkedStockpiles` into RimWorld's `Mods` folder.
 2. Start RimWorld through Steam and turn on **development mode**.
-3. Open **Mods**, select **Networked Stockpiles** and use the upload button.
-4. Accept the Steam Workshop agreement if Steam asks.
+3. Open **Mods**, select **Networked Stockpiles**, click **Advanced...** and choose **Upload to Steam Workshop**. For later versions it says **Update on Steam Workshop**.
+4. Turn off **Build asset pack**, so that the tested files are uploaded as they are.
+5. Confirm, and wait for the message *Successfully uploaded*.
 
 RimWorld sends the title, the preview picture and the version tag every time. It sends the description **only on the first upload**. Change it on the Workshop page after that.
 
