@@ -282,12 +282,11 @@ Each milestone should be playable, and saves from the previous one should still 
 
 ## 13. Release
 
-Steam Workshop, with public source under the MIT licence.
+Steam Workshop, with public source under the MIT licence. The steps are in [RELEASING.md](RELEASING.md). The package ID is `EsaiasWestberg.NetworkedStockpiles`, matching the author's other mod, and must not change after the first upload.
 
 ## 14. Still to decide
 
 - Whether normal cells should ignore room temperature for rot, as proposed in section 4.
-- Package ID. The spike uses `EsaiasWestberg.NetworkedStockpiles`, matching the author's other mod. It should not change after release.
 - How this mod should differ from existing storage mods. A web search found one called Matter Network that also has a controller, disk drives and interfaces, but its details have not been checked.
 
 ## Sources

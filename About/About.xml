@@ -3,7 +3,7 @@
   <name>Networked Stockpiles</name>
   <author>Esaias Westberg</author>
   <packageId>EsaiasWestberg.NetworkedStockpiles</packageId>
-  <modVersion>0.0.1</modVersion>
+  <modVersion>1.0.0</modVersion>
   <url>https://github.com/esaiaswestberg/networked-stockpiles</url>
   <supportedVersions>
     <li>1.7</li>
@@ -19,5 +19,34 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <description>Compact, searchable, networked storage. Fill racks with storage cells, join them with data cable, and let colonists use everything from a terminal or straight from a linked workbench. Early version.</description>
+  <description>Replace rows of shelves with a compact storage network that your whole colony can use. Inspired by the ME system in Applied Energistics 2, and redesigned for RimWorld.
+
+HOW IT WORKS
+Build a controller, a rack and a terminal, and join them with data cable. Put storage cells in the rack, and your colonists store and collect everything at the terminal. The racks can be safely walled in.
+
+FEATURES
+- Storage cells: one rack holds up to 320 stacks. Stasis cells stop food from rotting.
+- Network window: search everything you own, bring items out, set reserves, and get a warning when something runs low.
+- Linked workbenches: ingredients arrive at the bench, and products go straight back.
+- Trading: caravans, visitors and trade ships can buy from the network.
+- Wireless relays: join networks without cable.
+- Automated machines: refinery, kitchen, fabricator, tailor and drug lab. They use normal bills, and recipes from other mods work too.
+- Crafting orders: order an item, and your machines make every part it needs.
+- Delivery drones: they collect loose items and supply construction sites.
+- Quantum links: bring items from another map.
+
+IT HAS WEAK POINTS
+The network needs power and gives off heat. Solar flares and EMP shut it down, raiders steal full cells, and busy machines can attract mechanoids. Masterwork and legendary items still need a colonist. You can turn off every danger and adjust capacity, power and heat in the mod settings.
+
+GOOD TO KNOW
+- Requires Harmony. No DLC is needed.
+- Can be added to an existing save. Before removing it, bring everything out of the network.
+- Tested with Royalty and Ideology, and with Pick Up And Haul, Common Sense, Smart Medicine, Food Alert, Stack XXL and MendAndRecycle.
+- Not tested with Biotech, Anomaly or Odyssey yet.
+- This is the first release, so costs and balance may change. Feedback is welcome.
+
+Player guide: https://github.com/esaiaswestberg/networked-stockpiles/blob/main/docs/guide/README.md
+Source code and bug reports: https://github.com/esaiaswestberg/networked-stockpiles
+
+An unofficial mod, not affiliated with Ludeon Studios or the Applied Energistics 2 team.</description>
 </ModMetaData>
