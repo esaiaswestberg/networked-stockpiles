@@ -15,8 +15,12 @@ public class WorkingDevices
     public readonly Building_NetworkController? Controller;
     public readonly Building_StorageRack[] Racks;
     public readonly Building_NetworkTerminal[] Terminals;
-    public readonly Building_Machine[] Machines;
-    public readonly Building_CraftingProcessor[] Processors;
+    private readonly DataNet net;
+    private Building_Machine[]? machines;
+    private Building_CraftingProcessor[]? processors;
+    // Rarely asked for, so not worked out every tick.
+    public Building_Machine[] Machines => machines ??= net.Machines.Where(StorageNetwork.IsWorking).ToArray();
+    public Building_CraftingProcessor[] Processors => processors ??= net.Processors.Where(StorageNetwork.IsWorking).ToArray();
     public readonly bool HasLink;
 
     public WorkingDevices(DataNet net)
@@ -24,8 +28,7 @@ public class WorkingDevices
         Controller = net.Controllers.Where(StorageNetwork.IsWorking).OrderBy(c => c.thingIDNumber).FirstOrDefault();
         Racks = net.Racks.Where(StorageNetwork.IsWorking).ToArray();
         Terminals = net.Terminals.Where(StorageNetwork.IsWorking).ToArray();
-        Machines = net.Machines.Where(StorageNetwork.IsWorking).ToArray();
-        Processors = net.Processors.Where(StorageNetwork.IsWorking).ToArray();
+        this.net = net;
         HasLink = net.Links.Any(StorageNetwork.IsWorking);
     }
 }
