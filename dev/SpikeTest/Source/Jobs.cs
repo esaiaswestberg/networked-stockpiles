@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using NetworkedStockpiles;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -126,6 +128,17 @@ public partial class SpikeTestComponent
         Building? mending = null;
         Thing? shirt = null;
         var nutrition = 0f;
+        string menu = "", monument = "", empty = "";
+        // Opens a menu, reads its choices and closes it.
+        string MenuFor(Action open)
+        {
+            Find.WindowStack.TryRemove(typeof(FloatMenu), false);
+            open();
+            var options = Find.WindowStack.WindowOfType<FloatMenu>() is { } m ? (List<FloatMenuOption>)AccessTools.Field(typeof(FloatMenu), "options").GetValue(m) : null;
+            Find.WindowStack.TryRemove(typeof(FloatMenu), false);
+            Find.DesignatorManager.Deselect();
+            return options == null ? "none" : string.Join(", ", options.Select(o => o.Label));
+        }
         T? At<T>(IntVec3 cell) where T : Building => cell.GetThingList(Map).OfType<T>().FirstOrDefault();
 
         var list = new List<Step>
@@ -141,6 +154,24 @@ public partial class SpikeTestComponent
             new("build a rack from stored materials", 8000, () => GenConstruct.PlaceBlueprintForBuild(D("NS_StorageRack"), spotForRack, Map, Rot4.North, Faction.OfPlayer, null),
                 () => (extra = At<Building_StorageRack>(spotForRack)) != null && StorageNetwork.Terminals(extra).Any(),
                 () => $"rack built: {extra != null}, stored steel left {InRack(Steel)}/225, components {InRack(Component)}/20"),
+            new("build menu offers stored materials", 1, () =>
+            {
+                Clear();
+                StoreIn(0, Steel, 150); StoreIn(0, Component, 10); StoreIn(0, ThingDefOf.WoodLog, 60);
+                menu = MenuFor(() => new Designator_Build(D("Turret_MiniTurret")).ProcessInput(new Event()));
+                var marker = (MonumentMarker)ThingMaker.MakeThing(ThingDefOf.MonumentMarker);
+                marker.sketch = new Sketch();
+                GenSpawn.Spawn(marker, c + new IntVec3(-12, 0, -10), Map);
+                Action<ThingDef> nothing = _ => { };
+                monument = MenuFor(() => AccessTools.Method(typeof(MonumentMarker), "ListFloatMenuOptions").Invoke(marker, [new List<ThingDef> { Steel, D("Plasteel") }, nothing]));
+                marker.Destroy();
+                racks[0].Contents.ClearAndDestroyContents();
+                empty = MenuFor(() => new Designator_Build(D("Turret_MiniTurret")).ProcessInput(new Event()));
+                StoreIn(0, Steel, 150); StoreIn(0, Component, 10); StoreIn(0, ThingDefOf.WoodLog, 60); StoreIn(0, D("Wort"), 25);
+            }, () => Map.listerThings.ThingsOfDef(Steel).Count == 0 && menu.Contains("teel") && monument.Contains("teel") && !monument.Contains("lasteel") && empty == "none",
+                () => $"mini-turret: {menu}; monument: {monument}; with empty racks: {empty}"),
+            new("build a mini-turret from stored materials", 8000, () => GenConstruct.PlaceBlueprintForBuild(D("Turret_MiniTurret"), c + new IntVec3(-3, 0, -6), Map, Rot4.North, Faction.OfPlayer, Steel),
+                () => At<Building_TurretGun>(c + new IntVec3(-3, 0, -6)) != null, () => $"built: {At<Building_TurretGun>(c + new IntVec3(-3, 0, -6)) != null}, stored steel left {InRack(Steel)}/150"),
             new("refuel from racks", 5000, () =>
             {
                 campfire = Build("Campfire", c + new IntVec3(-6, 0, -3));
