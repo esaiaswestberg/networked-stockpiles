@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The code for blood transfusions is in the base game, but the item and the operation come with Biotech.
+     These replace them, so the code can be tested without Biotech. Only the "care" scenario uses them. -->
+<Defs>
+  <ThingDef ParentName="OrganicProductBase">
+    <defName>NSTest_BloodPack</defName>
+    <label>test blood pack</label>
+    <description>Stands in for a hemogen pack.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Cloth</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <stackLimit>10</stackLimit>
+    <statBases>
+      <MarketValue>5</MarketValue>
+      <Mass>0.5</Mass>
+      <Nutrition>0.1</Nutrition>
+    </statBases>
+    <thingCategories>
+      <li>Foods</li>
+    </thingCategories>
+    <ingestible>
+      <foodType>Fluid</foodType>
+      <preferability>NeverForNutrition</preferability>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_OffsetHemogen">
+          <offset>0.2</offset>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+  <RecipeDef ParentName="SurgeryFlesh">
+    <defName>NSTest_BloodTransfusion</defName>
+    <label>test blood transfusion</label>
+    <description>Stands in for a blood transfusion.</description>
+    <workerClass>SpikeTest.StandInTransfusion</workerClass>
+    <jobString>Transfusing blood.</jobString>
+    <workAmount>500</workAmount>
+    <targetsBodyPart>false</targetsBodyPart>
+    <hideBodyPartNames>true</hideBodyPartNames>
+    <surgeryOutcomeEffect IsNull="True" />
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>NSTest_BloodPack</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>NSTest_BloodPack</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+  </RecipeDef>
+</Defs>
