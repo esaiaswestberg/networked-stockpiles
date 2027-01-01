@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1
+
+Fixes for items that are stored in racks:
+
+- The build menu offers stored materials. Before, it could say "You have no usable materials from which to build this".
+- Sky lantern rituals count stored wood
+- Blood transfusions are offered when the hemogen packs are stored, and use the right number of packs
+- Colonists who need hemogen find stored packs
+
+The hemogen fixes are for Biotech, and have not been tested with the DLC itself.
+
 ## 1.0.0
 
 First release, for RimWorld 1.7.

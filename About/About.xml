@@ -3,7 +3,7 @@
   <name>Networked Stockpiles</name>
   <author>Esaias Westberg</author>
   <packageId>EsaiasWestberg.NetworkedStockpiles</packageId>
-  <modVersion>1.0.0</modVersion>
+  <modVersion>1.0.1</modVersion>
   <url>https://github.com/esaiaswestberg/networked-stockpiles</url>
   <supportedVersions>
     <li>1.7</li>
