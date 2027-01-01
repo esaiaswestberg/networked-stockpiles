@@ -4,6 +4,8 @@
 
 A RimWorld 1.7 mod that replaces rows of shelves with a compact storage network your whole colony can use. It is inspired by the ME system in Applied Energistics 2, and redesigned around how RimWorld is played.
 
+**[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867816321)**
+
 **[Read the player guide](docs/guide/README.md)**, or go straight to [Getting started](docs/guide/getting-started.md).
 
 ## Features
