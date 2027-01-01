@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stands in for a building from another mod that colonists bring materials to. Only the "othermods" scenario uses it. -->
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>NSTest_Machine</defName>
+    <label>test machine</label>
+    <description>Needs materials, which another mod's job brings.</description>
+    <thingClass>SpikeTest.StandInMachine</thingClass>
+    <graphicData>
+      <texPath>Things/Item/Resource/Cloth</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+    </statBases>
+  </ThingDef>
+  <WorkGiverDef>
+    <defName>NSTest_SupplyMachines</defName>
+    <label>supply test machines</label>
+    <giverClass>SpikeTest.WorkGiver_StandIn</giverClass>
+    <workType>Hauling</workType>
+    <priorityInType>100</priorityInType>
+    <verb>supply</verb>
+    <gerund>supplying</gerund>
+  </WorkGiverDef>
+</Defs>

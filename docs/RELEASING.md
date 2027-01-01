@@ -29,5 +29,5 @@ RimWorld sends the title, the preview picture and the version tag every time. It
    - add the pictures in `docs/images`, and preferably some of a real colony
    - add Harmony under **Required items**
    - set the visibility to **Public** when it looks right
-3. Tag the release: for version 1.0.1, run `git tag v1.0.1`, then `git push origin v1.0.1`.
+3. Tag the release: for version 1.0.2, run `git tag v1.0.2`, then `git push origin v1.0.2`.
 4. Add the Workshop link to `README.md`.

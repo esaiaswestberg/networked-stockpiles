@@ -141,16 +141,17 @@ public static class BillReservePatch
     }
 }
 
-/// <summary>Builders and refuellers take no more than the reserve allows.</summary>
+/// <summary>Builders, refuellers and jobs from other mods take no more than the reserve allows.</summary>
 [HarmonyPatch(typeof(Pawn_CarryTracker), nameof(Pawn_CarryTracker.TryStartCarry), typeof(Thing), typeof(int), typeof(bool))]
 public static class CarryReservePatch
 {
-    public static bool AppliesTo(Job? job) =>
-        job != null && !job.playerForced && (job.def == JobDefOf.Refuel || (job.def == JobDefOf.HaulToContainer && job.targetB.Thing is IConstructible));
+    public static bool AppliesTo(Job? job, Thing item) =>
+        job != null && !job.playerForced && (job.def == JobDefOf.Refuel || (job.def == JobDefOf.HaulToContainer && job.targetB.Thing is IConstructible)
+            || ModSearches.KeepsReserve(job, item));
 
     public static bool Prefix(Pawn ___pawn, Thing item, ref int count, ref int __result)
     {
-        if (StorageNetwork.RackOf(item) == null || !AppliesTo(___pawn.CurJob)) return true;
+        if (StorageNetwork.RackOf(item) == null || !AppliesTo(___pawn.CurJob, item)) return true;
         count = Math.Min(count, NetworkStock.Spare(item));
         if (count > 0) return true;
         __result = 0;

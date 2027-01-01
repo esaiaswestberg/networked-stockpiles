@@ -106,6 +106,8 @@
   <NS_SettingIncidentsDesc>Now and then something goes wrong in a network that holds at least 20 stacks, until a colonist fixes it.</NS_SettingIncidentsDesc>
   <NS_SettingMechanoids>Machines attract mechanoids</NS_SettingMechanoids>
   <NS_SettingMechanoidsDesc>Colonies where at least 3 automated machines are at work are raided by mechanoids more often.</NS_SettingMechanoidsDesc>
+  <NS_SettingOtherMods>Other mods can use stored items</NS_SettingOtherMods>
+  <NS_SettingOtherModsDesc>Jobs from other mods can take materials from the network, and leave reserves alone. Turn this off if another mod misbehaves.</NS_SettingOtherModsDesc>
   <NS_SettingReset>Reset to normal</NS_SettingReset>
 
   <NS_MachineLimits>Skill {0}, quality up to {1}</NS_MachineLimits>

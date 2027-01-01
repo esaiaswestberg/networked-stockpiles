@@ -28,6 +28,14 @@ The network has no working controller, or no working terminal or bench link. Che
 
 A [reserve](storage.md#reserves-and-warnings) may be holding them back. Also check the bill's ingredient filter, and that the crafter can reach a terminal or the bench has a link.
 
+### Another mod says materials are missing, but the network has them
+
+1. Is **Other mods can use stored items** turned on in the [mod settings](dangers.md#mod-settings)?
+2. Is a [reserve](storage.md#reserves-and-warnings) holding them back?
+3. Can the colonist reach a terminal?
+
+If all of that is fine, the other mod looks for items in a way that this mod can't add to. Bring the materials out to a stockpile, and please report which mod it is.
+
 ### A machine does nothing
 
 Select it and read the message:
@@ -70,6 +78,8 @@ This has not been tested, so make a backup first. Then bring everything out, tak
 ### Which mods does it work with?
 
 These were tested together with it: Pick Up And Haul, Common Sense, Smart Medicine, Food Alert, a stack size mod and MendAndRecycle. Recipes that other mods add to the normal workbenches also work in the machines.
+
+Jobs from other mods can usually take materials from the network too, such as the generator upgrades in Powered Further. It works when the mod looks for one specific kind of item. A mod that searches in its own way may only see what lies on the map.
 
 Other mods that change storage or hauling may conflict. If you find one, please report it.
 

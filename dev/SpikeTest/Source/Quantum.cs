@@ -50,6 +50,7 @@ public partial class SpikeTestComponent
                 {
                     foreach (var t in x.GetThingList(away).ToList()) if (t.def.destroyable) t.Destroy();
                     away.terrainGrid.SetTerrain(x, TerrainDefOf.Concrete);
+                    away.roofGrid.SetRoof(x, null); // or a cave roof can fall on the rack
                 }
                 for (var x = 0; x < 6; x++) Far<Building>("VanometricPowerCell", x - 3, -2);
                 Far<Building>("NS_NetworkController", -3, 0);

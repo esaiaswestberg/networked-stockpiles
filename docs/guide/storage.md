@@ -70,7 +70,7 @@ Select a controller, terminal, machine or crafting processor and click **Open ne
 
 Select an item in the network window to set these. 0 turns them off.
 
-**Reserve** is how many to leave in the network. Crafting, building, refuelling, machines and drones stop there, and a quantum link doesn't send them away. Eating, medical care and your own direct orders ignore the reserve, so it never stops anyone from being treated.
+**Reserve** is how many to leave in the network. Crafting, building, refuelling, machines, drones and jobs from other mods stop there, and a quantum link doesn't send them away. Eating, medical care and your own direct orders ignore the reserve, so it never stops anyone from being treated.
 
 **Warn below** shows an alert when there are fewer than this. Set it *higher* than the reserve, because work stops exactly at the reserve.
 

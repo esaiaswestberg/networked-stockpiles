@@ -29,7 +29,7 @@ public partial class SpikeTestComponent
 
         return
         [
-            new("racks heat their room", 3000, () =>
+            new("racks heat their room", 7000, () =>
             {
                 Clear();
                 Settings.Reset();

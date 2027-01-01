@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Jobs from other mods can take materials stored in racks, if they look for one specific kind of item. Before, they said the materials were missing. They leave reserves alone.
+- New setting: **Other mods can use stored items**. It is on by default.
+
 ## 1.0.1
 
 Fixes for items that are stored in racks:

@@ -71,6 +71,8 @@ Open **Options → Mod settings → Networked Stockpiles**. Changes apply at onc
 
 Below these are switches for heat damage, fire, EMP, solar flares, cell theft, network faults and mechanoid interest.
 
+**Other mods can use stored items** is also on normally. Turn it off if jobs from another mod misbehave with the network.
+
 Lowering the capacity never deletes anything. Cells that are too full just take no more items.
 
 **For a relaxed game,** set heat to 0% and turn all the switches off. The network then only needs power.
